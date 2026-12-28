@@ -1,0 +1,8 @@
+Original prompt: a Super Mario Bros style game with famous world cities as backgrounds, starting with Hong Kong. User approved defaults with "go".
+
+- `src/sim` rules (no rendering), `src/cities` level data, `src/art` procedural pixel art, `src/scene.ts` Phaser view, `src/audio.ts` synthesised sound.
+- New city: copy `cities/hongkong.ts`, register in `cities/index.ts`, add its backdrop/decor art and a song. A city picker is still to do.
+- `npm run verify` searches real inputs to prove the level can be finished. `npm run build` then deploy `dist`.
+- Preview hosting blocks browser storage, so scores last only for the current visit.
+- Backquote key toggles the FPS readout.
+- Lettering: Fusion Pixel font, SIL OFL 1.1 (public/FUSION-PIXEL-OFL.txt).

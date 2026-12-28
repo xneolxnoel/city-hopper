@@ -1,0 +1,41 @@
+export const TS = 16;
+export const ROWS = 26;
+/** Row whose top edge is street level. */
+export const G = 24;
+export const VIEW_W = 400;
+export const VIEW_H = 224;
+
+export const T = { EMPTY: 0, GROUND: 1, BRICK: 2, PACKET: 3, USED: 4, CRATE: 5, ONEWAY: 6, WATER: 8, ROAD: 9, COIN: 10 } as const;
+
+export type ItemKind = 'tart' | 'tea' | 'fishball' | 'postcard';
+export type BlockContent = 'coin' | 'tart' | 'tea' | 'fishball';
+export type EnemyKind = 'pigeon' | 'kite' | 'basket' | 'trolley';
+export type VehicleKind = 'tram' | 'minibus' | 'ferry' | 'junk' | 'sampan' | 'peaktram';
+export type ZoneTheme = 'street' | 'harbour' | 'peak' | 'metro';
+
+export interface PlatformDef {
+  kind: VehicleKind; x: number; y: number; w: number;
+  /** 'loop' eases between (x,y) and (x+dx,y+dy); 'sink' drops under weight; 'ride' departs once boarded. */
+  mode: 'loop' | 'sink' | 'ride';
+  dx: number; dy: number; period: number; phase: number;
+}
+export interface Visual { kind: 'sign' | 'bamboo' | 'awning' | 'buoy'; col: number; row: number; w: number; text?: string; color?: string; }
+export interface Decor { key: string; x: number; y: number; }
+export interface Zone { theme: ZoneTheme; x0: number; x1: number; name: string; zh: string; }
+export interface Warp { x: number; w: number; y: number; toX: number; toY: number; auto: boolean; }
+export interface CityDef {
+  id: string; name: string; zh: string; time: number; cols: number;
+  /** Main route width in columns; anything past it is a bonus area. */
+  mainCols: number;
+  grid: Uint8Array;
+  contents: Record<string, BlockContent>;
+  zones: Zone[]; platforms: PlatformDef[];
+  enemies: { kind: EnemyKind; x: number; y: number }[];
+  items: { kind: ItemKind; x: number; y: number }[];
+  visuals: Visual[]; decor: Decor[]; warps: Warp[];
+  checkpoints: { x: number; y: number }[];
+  start: { x: number; y: number };
+  goal: { x: number; top: number; base: number; door: number };
+}
+export interface Input { left: boolean; right: boolean; down: boolean; jump: boolean; run: boolean; }
+export interface GameEvent { t: string; x: number; y: number; v?: number; }
