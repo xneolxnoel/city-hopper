@@ -86,7 +86,7 @@ export function backdrop(t: ZoneTheme): Layer[] {
     { key: 'tr2', c: canvas(W, 150, r => { const q = rng(12); for (let x = -10; x < W; x += 15) { const y = 22 + Math.sin(x / 63.66) * 10 + q() * 10, c = q() > 0.5 ? '#173f43' : '#1b4a48'; disc(r, x + 6, y, 12, c); r(x - 8, y, 30, 150, '#143739'); } for (let i = 0; i < 60; i++) disc(r, q() * W, 44 + q() * 90, 6, '#17403f'); }), speed: 0.35, y: 156 },
   ];
   return [
-    { key: 'mt', c: canvas(400, H, r => { r(0, 0, 400, H, '#cfd6d0'); for (let y = 0; y < H; y += 8) for (let x = 0; x < 400; x += 8) r(x, y, 7, 7, (x * 7 + y * 13) % 5 === 0 ? '#b9d8d0' : '#c6d3cc'); r(0, 40, 400, 26, '#1f3f8a'); for (const x of [30, 230]) { zh(r, '香港', x, 41, '#fff', false, 2); r(x + 70, 47, 60, 3, '#ffd23c'); r(x + 70, 54, 40, 3, '#8fb2ea'); }
-      r(0, 78, 400, 116, '#59657a'); for (let x = 0; x < 400; x += 50) { r(x + 3, 84, 44, 110, '#a9cdd6'); r(x + 3, 84, 44, 6, '#dbeef0'); r(x + 24, 84, 2, 110, '#59657a'); r(x + 8, 98, 12, 34, '#c8e2e6'); r(x + 30, 98, 12, 34, '#c8e2e6'); } r(0, 78, 400, 4, '#c9303a'); }), speed: 0.5, y: 0 },
+    { key: 'mt', c: canvas(400, H, (r, g) => { r(0, 0, 400, H, '#cfd6d0'); for (let y = 0; y < H; y += 8) for (let x = 0; x < 400; x += 8) r(x, y, 7, 7, (x * 7 + y * 13) % 5 === 0 ? '#b9d8d0' : '#c6d3cc'); r(0, 40, 400, 26, '#1f3f8a'); for (const x of [30, 230]) { zh(r, '香港', x, 41, '#fff', false, 2); }
+      r(0, 78, 400, 116, '#59657a'); for (let x = 0; x < 400; x += 50) { r(x + 3, 84, 44, 110, '#a9cdd6'); r(x + 3, 84, 44, 6, '#dbeef0'); r(x + 24, 84, 2, 110, '#59657a'); r(x + 8, 98, 12, 34, '#c8e2e6'); r(x + 30, 98, 12, 34, '#c8e2e6'); } g.fillStyle = '#d6dfdc80'; g.fillRect(0, 0, 400, H); }), speed: 0.5, y: 0 },
   ];
 }

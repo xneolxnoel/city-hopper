@@ -18,3 +18,5 @@
 - Standing on scaffold, brick rows, tram roofs: the street or water below stays in view. The Peak too.
 - Four districts play traditional tunes (see src/music.ts), at note values checked by tools/music.ts.
 - Title offers Easy, Normal (default), Hard; hearts, lives and time match; Try again keeps the choice; Change level returns to title.
+# Change: station scenery must not look like platforms
+- 出口 and 地鐵 kiosks, the underground exit and the station wall have no bright horizontal bar; street lamps are pale. Yellow bamboo stays jump-through.

@@ -165,19 +165,19 @@ export function decor(key: string): HTMLCanvasElement {
     });
   }
   switch (key) {
-    case 'lamp': return canvas(20, 90, r => { r(4, 6, 3, 84, '#59627a'); r(4, 4, 13, 2, '#59627a'); r(12, 6, 7, 3, '#fff2b0'); r(2, 84, 7, 6, '#454c62'); });
+    case 'lamp': return canvas(20, 90, r => { r(4, 6, 3, 84, '#b3aeb0'); r(4, 4, 13, 2, '#b3aeb0'); r(12, 6, 7, 3, '#fff2b0'); r(2, 84, 7, 6, '#a39ea2'); });
     case 'lampPeak': return canvas(16, 60, r => { r(7, 14, 2, 46, '#2d3346'); r(4, 4, 8, 10, '#ffe08a'); r(5, 6, 6, 6, '#fff8d8'); r(3, 2, 10, 2, '#2d3346'); r(5, 0, 6, 2, '#2d3346'); r(5, 55, 6, 5, '#2d3346'); });
-    case 'metroIn': case 'metroOut': return canvas(48, 74, r => {
-      r(4, 12, 3, 62, '#aeb6c6'); r(41, 12, 3, 62, '#aeb6c6'); r(0, 8, 48, 6, '#c9303a'); r(7, 26, 34, 48, '#232438'); for (let i = 0; i < 7; i++) r(9 + i * 2, 38 + i * 5, 32 - i * 2, 2, i % 2 ? '#8f98a8' : '#c8cedb'); r(8, 14, 32, 14, '#1f3f8a');
+    case 'metroIn': case 'metroOut': return canvas(48, 74, (r, g) => {
+      r(4, 12, 40, 62, '#aeb6c6'); r(7, 28, 34, 46, '#4a4d66'); for (let i = 0; i < 7; i++) r(9 + i * 2, 38 + i * 5, 32 - i * 2, 2, '#5d617c'); r(8, 14, 32, 14, '#1f3f8a');
       if (key === 'metroIn') { zh(r, '地鐵', 12, 15, '#fff'); r(20, 61, 8, 5, '#ffd23c'); for (let i = 0; i < 6; i++) r(18 + i, 66 + i, 12 - i * 2, 1, '#ffd23c'); } else zh(r, '出口', 12, 15, '#ffd23c');
-      r(18, 0, 12, 8, '#c9303a'); r(20, 2, 8, 1, '#fff'); r(20, 5, 8, 1, '#fff');
+      if (key === 'metroOut') { g.globalCompositeOperation = 'source-atop'; r(0, 0, 48, 74, '#f3dcc478'); }
     });
     case 'clock': return canvas(34, 128, r => { r(4, 34, 26, 94, '#b5533c'); for (let y = 40; y < 128; y += 12) r(4, y, 26, 2, '#e9d9b8'); r(4, 34, 4, 94, '#e9d9b8'); r(26, 34, 4, 94, '#e9d9b8'); r(2, 32, 30, 4, '#f3e8cc'); disc(r, 17, 48, 8, '#e9d9b8'); disc(r, 17, 48, 6, '#fffbe8'); r(17, 43, 1, 6, INK); r(17, 48, 4, 1, INK); r(8, 18, 18, 14, '#e9d9b8'); r(11, 21, 3, 11, '#6b4350'); r(16, 21, 3, 11, '#6b4350'); r(21, 21, 3, 11, '#6b4350'); r(10, 12, 14, 6, '#cdbd98'); r(13, 7, 8, 5, '#cdbd98'); r(16, 0, 2, 8, '#8d8272'); for (let y = 66; y < 118; y += 14) r(14, y, 6, 8, '#5a3040'); });
-    case 'bollard': return canvas(12, 14, r => { r(3, 4, 6, 10, '#4a5268'); r(1, 1, 10, 4, '#6c768f'); r(2, 1, 8, 1, '#a7b0c4'); }, INK);
+    case 'bollard': return canvas(12, 14, r => { r(3, 4, 6, 10, '#4a5268'); r(1, 1, 10, 4, '#6c768f'); r(2, 1, 8, 1, '#a7b0c4'); });
     case 'tree': return canvas(48, 66, r => { r(21, 36, 6, 30, '#5b4030'); r(16, 60, 4, 6, '#5b4030'); r(28, 58, 4, 8, '#5b4030'); disc(r, 23, 20, 17, '#1f6b4a'); disc(r, 11, 30, 10, '#1f6b4a'); disc(r, 36, 29, 10, '#1f6b4a'); disc(r, 20, 15, 11, '#2f8a55'); disc(r, 35, 25, 6, '#2f8a55'); disc(r, 10, 27, 6, '#2f8a55'); disc(r, 17, 11, 5, '#58b25e'); });
     case 'terminus': return canvas(96, 66, r => { r(0, 14, 96, 6, '#7a1720'); r(6, 8, 84, 6, '#b3282f'); r(6, 20, 5, 46, '#ead9b4'); r(85, 20, 5, 46, '#ead9b4'); r(45, 20, 5, 46, '#ead9b4'); r(11, 34, 74, 32, '#3c2a35'); r(15, 38, 26, 20, '#ffdf9a'); r(54, 38, 26, 20, '#ffdf9a'); r(30, 0, 36, 16, '#f7f1dc'); zh(r, '山頂', 35, 2, '#b3282f'); });
-    case 'bench': return canvas(40, 14, r => { r(0, 5, 40, 3, '#c9303a'); r(4, 8, 3, 6, '#667'); r(33, 8, 3, 6, '#667'); }, INK);
-    case 'escalator': return canvas(80, 84, r => { r(24, 0, 56, 84, '#2a3048'); for (let i = 0; i < 12; i++) { r(20 + i * 5, 76 - i * 6, 60 - i * 5, 6, i % 2 ? '#9aa4b8' : '#bcc5d6'); r(20 + i * 5, 76 - i * 6, 5, 1, '#ffd23c'); } r(34, 4, 34, 14, '#1f3f8a'); zh(r, '出口', 38, 5, '#ffd23c'); });
+    case 'bench': return canvas(40, 14, r => { r(0, 5, 40, 3, '#aab9bd'); r(4, 8, 3, 6, '#a0afb4'); r(33, 8, 3, 6, '#a0afb4'); });
+    case 'escalator': return canvas(80, 84, (r, g) => { r(30, 0, 42, 84, '#7f8ba0'); for (let i = 0; i < 12; i++) { if (i < 9) r(30 + i * 4, 78 - i * 6, 42 - i * 4, 6, i % 2 ? '#949fb3' : '#8b96ab'); } r(34, 4, 34, 14, '#1f3f8a'); zh(r, '出口', 38, 5, '#ffd23c'); g.globalCompositeOperation = 'source-atop'; r(0, 0, 80, 84, '#d6dfdc70'); });
     default: return canvas(132, 104, r => { // Peak lookout: a raised crescent on legs
       for (const x of [30, 48, 78, 96]) r(x, 56, 7, 48, '#aab4c8'); r(50, 58, 32, 46, '#5b6a8c'); r(55, 64, 22, 14, '#ffe08a'); r(58, 82, 16, 22, '#ffd98a'); r(65, 82, 2, 22, '#5b6a8c');
       for (let y = 0; y < 34; y++) { const k = Math.sqrt(1 - (y / 34) ** 2), w = 26 + k * 38; r(66 - w, 24 + y, w * 2, 1, y < 4 ? '#eef3fb' : '#c3cde0'); }
