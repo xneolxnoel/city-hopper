@@ -55,7 +55,8 @@ export function london() {
   b.carve(464, 5, 6.3); b.carve(479, 6, 7.2); b.carve(493, 5, 6.3); b.open(467, 474, 1, 4); b.open(484, 490, 1, 4); b.open(467, 474, 8, 10);
   b.decor('nottingGate', 461.4, 5.4); b.decor('westminsterSt', 489.8, 5.4); b.decor('bench', 460.6);
   b.vehicle('lift', 464.6, 3, 1, { dy: 6.5, period: 5.5 }); b.coins(465, 467, 9); b.coins(469, 473, 8); b.coins(469, 473, 1); b.enemy('pigeon', 467);
-  b.vehicle('tubetrain', 474.8, 5, 2, { dx: 3.4, period: 5 }); b.brick(476, 482, 8); b.packet(479, 8, 'fishball'); b.coins(476, 482, 9); b.postcard(479, 12.4); b.enemy('basket', 481, 9); b.coins(476, 482, 4);
+  b.vehicle('tubetrain', 474.8, 5, 2, { dx: 3.4, period: 5 }); b.brick(476, 482, 8); b.packet(479, 8, 'fishball'); b.coins(476, 482, 9); b.slab(468, 474, 8); b.postcard(479, 11.6); // a footway from the lift, one short hop from the bricks
+  b.enemy('basket', 481, 9); b.coins(476, 482, 4);
   b.coins(485, 488, 2); b.enemy('pigeon', 490); b.coins(490, 494, 3); b.decor('exit', 492.6);
   b.d.warps = [
     { x: 91 * TS + 4, w: 40, y: G * TS, toX: 462 * TS, toY: G * TS, auto: false },

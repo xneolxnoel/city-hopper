@@ -36,7 +36,7 @@ export function newYork() {
   b.ground(215, 228); b.checkpoint(216.5); b.ledge('shed', 219, 5, 3); b.ledge('shed', 223, 4, 6); b.coins(219, 222, 4); b.packet(224, 10, 'fishball'); b.coins(223, 226, 7); b.enemy('pigeon', 221); b.enemy('trolley', 227);
   b.liquid(229, 262, T.ROAD);
   b.vehicle('cab', 229.5, 4, 0, { dx: 1, period: 3.5 }); b.vehicle('citybus', 235.5, 5, 2, { dx: 1, period: 4 }); b.vehicle('cab', 242.5, 4, 0, { dx: 1, period: 3.5, phase: 0.5 }); b.vehicle('tourbus', 248.5, 7, 2, { mode: 'ride', dx: 7, period: 4 });
-  b.ledge('sign', 239, 3, 6, 'HOTEL', '#ffd04a'); b.postcard(240, 10.4); b.coins(230, 233, 3); b.coins(243, 246, 3); b.coins(252, 258, 5); b.enemy('kite', 252, 6);
+  b.ledge('sign', 239, 3, 4, 'HOTEL', '#ffd04a'); b.postcard(240, 8.2); b.coins(230, 233, 3); b.coins(243, 246, 3); b.coins(252, 258, 5); b.enemy('kite', 252, 6);
   b.ground(263, 279); b.checkpoint(264.5); b.decor('shop1', 266); b.enemy('basket', 272);
   // Two ways up the first tower: climb the sheds, or lean on the wall in the steam
   b.ledge('shed', 269, 4, 3); b.ledge('shed', 273, 4, 6); b.coins(270, 271, 4); b.coins(274, 275, 7); b.vent(278, 2, 0, 11); b.coins(278, 279, 3); b.coins(278, 279, 5);
