@@ -60,12 +60,16 @@ export class GameScene extends Phaser.Scene {
     const g = c.goal; keep(this.add.rectangle(g.x + 1, g.top, 3, g.base - g.top, 0xe8ecf4).setOrigin(0, 0).setDepth(1)); keep(this.add.rectangle(g.x + 4, g.top, 1, g.base - g.top, 0x7f8aa6).setOrigin(0, 0).setDepth(1));
     keep(this.add.rectangle(g.x - 1, g.top - 5, 7, 6, 0xffd04a).setOrigin(0, 0).setDepth(1)); this.flagImg = keep(this.add.image(g.x + 4, g.top + 4, 'flag').setOrigin(0, 0).setDepth(1));
     this.hero = keep(this.add.image(0, 0, 'hero-0-idle').setOrigin(0.5, 1).setDepth(10));
+    if (this.attract) { this.cells.forEach(o => o.setVisible(false)); this.halos.forEach((o, k) => { if (this.cells.has(k)) o.setVisible(false); }); }
     this.draw(1);
   }
   start() { this.lives = 3; this.attract = false; this.newWorld(); this.running = true; }
   toTitle() { this.attract = true; this.running = false; this.newWorld(); }
 
-  update(_t: number, dt: number) {
+  private last = 0;
+  update() {
+    // Phaser smooths its own delta, which turns low frame rates into slow motion; use real elapsed time.
+    const now = performance.now(), dt = now - this.last; this.last = now;
     if (this.manual) return;
     if (this.running) { this.acc += Math.min(dt, 100); while (this.acc >= STEP) { this.acc -= STEP; this.tick(); if (!this.running) break; } }
     this.draw(this.running ? this.acc / STEP : 1);
