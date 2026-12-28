@@ -22,7 +22,7 @@ export interface PlatformDef {
 export interface Visual { kind: 'sign' | 'bamboo' | 'torii' | 'shed' | 'buoy'; col: number; row: number; w: number; text?: string; color?: string; }
 export interface Decor { key: string; x: number; y: number; }
 export interface Zone { theme: ZoneTheme; x0: number; x1: number; name: string; zh: string; }
-/** Street steam that lifts you to `top`; it blows in bursts. */
+/** Street steam that lifts you to `top`; it never stops. */
 export interface Vent { x: number; w: number; y: number; top: number; }
 export interface Warp { x: number; w: number; y: number; toX: number; toY: number; auto: boolean; }
 export interface CityDef {

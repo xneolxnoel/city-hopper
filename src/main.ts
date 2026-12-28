@@ -13,7 +13,7 @@ const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as 
 const show = (id: string, on: boolean) => { $(id).hidden = !on; };
 const sound = new Sound();
 let state: 'title' | 'play' | 'pause' | 'over' | 'clear' = 'title';
-let level: Level = 'normal', hearts = -1, placeT = 0, armed = false, tipUntil = 0;
+let level: Level = 'normal', hearts = -1, placeT = 0, armed = false, tipUntil = 0, steamed = false;
 let city = CITIES[0];
 const best: Record<string, number> = {}, slot = () => `${city.id}/${level}`;
 
@@ -41,7 +41,8 @@ const scene = new GameScene({
     if (s.p.balls !== armed) { armed = s.p.balls; tipUntil = armed ? s.tick + 600 : 0; }
     if (s.p.throwT > 0) tipUntil = 0;
     const tip = s.mode === 'play' && s.tick < tipUntil;
-    set('hint', near ? (coarse ? 'Tap Down to enter the station' : 'Press Down or S to enter the station') : coarse ? 'Tap Run to throw' : 'Press Shift to throw'); show('hint', (near || tip) && state === 'play');
+    const steam = s.mode === 'play' && !steamed && !near && w.city.vents.some(v => Math.abs(s.p.x + 5 - v.x - v.w / 2) < 90 && Math.abs(s.p.y + s.p.h - v.y) < 4); if (w.lifted && s.p.vy > 0) steamed = true;
+    set('hint', steam ? 'Stand on the steam to float up' : near ? (coarse ? 'Tap Down to enter the station' : 'Press Down or S to enter the station') : coarse ? 'Tap Run to throw' : 'Press Shift to throw'); show('hint', (near || tip || steam) && state === 'play');
   },
   popup(t, x, y) { const e = document.createElement('span'); e.textContent = t; e.style.left = `${x * 100}%`; e.style.top = `${Math.max(0.16, y) * 100}%`; e.addEventListener('animationend', () => e.remove()); $('pops').append(e); },
   zone(z) { if (state !== 'play') return; const p = $('place'); lettering(p.querySelector('canvas')!, z.zh, 2); p.querySelector('canvas')!.hidden = !z.zh; p.querySelector('span')!.textContent = z.name; p.classList.add('on'); clearTimeout(placeT); placeT = window.setTimeout(() => p.classList.remove('on'), 2200); },
@@ -59,7 +60,7 @@ function go(s: typeof state) {
   state = s; for (const id of ['title', 'pause', 'over', 'clear']) show(id, id === s); show('hud', s !== 'title'); show('b-pause', s === 'play');
   show('pad', coarse && s === 'play' || coarse && matchMedia('(orientation: portrait)').matches); document.body.classList.toggle('padded', coarse); if (s !== 'play') { clearInput(); if (s !== 'pause') $('place').classList.remove('on'); show('hint', false); }
 }
-const start = () => { sound.unlock(); sound.fx('ui'); sound.stop(); sound.song = ''; hearts = -1; armed = false; tipUntil = 0; level = document.querySelector<HTMLInputElement>('#levels input:checked')!.value as Level; scene.diff = LEVELS[level]; go('play'); scene.start(); (document.activeElement as HTMLElement)?.blur(); };
+const start = () => { sound.unlock(); sound.fx('ui'); sound.stop(); sound.song = ''; hearts = -1; armed = false; tipUntil = 0; steamed = false; level = document.querySelector<HTMLInputElement>('#levels input:checked')!.value as Level; scene.diff = LEVELS[level]; go('play'); scene.start(); (document.activeElement as HTMLElement)?.blur(); };
 const pause = () => { if (state !== 'play') return; scene.running = false; sound.stop(); const tn = TUNES[sound.song]; $('tune').textContent = tn ? `Music: ${tn.title}, ${tn.style}` : ''; go('pause'); $('resume').focus(); };
 const resume = () => { if (state !== 'pause') return; go('play'); scene.running = true; if (scene.world.s.mode === 'play') sound.resume(); };
 const mute = () => { sound.setMuted(!sound.muted); $('b-mute').textContent = sound.muted ? 'Sound off' : 'Sound on'; $('b-mute').setAttribute('aria-pressed', String(sound.muted)); };

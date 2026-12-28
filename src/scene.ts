@@ -159,8 +159,8 @@ export class GameScene extends Phaser.Scene {
     for (const b of s.balls) put(b.id, this.skin('ball'), L(b.px, b.x) + 3, L(b.py, b.y) + 3, 0.5, 0.5, 9);
     if (!this.attract) c.vents.forEach((v, i) => {
       if (v.x < vx - 60 || v.x > vx + VIEW_W + 60) return;
-      const on = this.world.ventOn(i), n = on ? 9 : 2, rise = on ? v.y - v.top + 14 : 14;
-      for (let j = 0; j < n; j++) { const k = (now / (on ? 45 : 70) + j / n) % 1; put(-1000 - i * 10 - j, 'puff', v.x + v.w / 2 + Math.sin(j * 2.4 + now / 20) * v.w * 0.28, v.y - k * rise, 0.5, 0.5, 4).setAlpha((on ? 0.8 : 0.4) * (1 - k * 0.7)).setScale(0.6 + k * 0.7); }
+      const n = 11, rise = v.y - v.top + 14;
+      for (let j = 0; j < n; j++) { const k = (now / 45 + j / n) % 1; put(-1000 - i * 10 - j, 'puff', v.x + v.w / 2 + Math.sin(j * 2.4 + now / 20) * v.w * 0.28, v.y - k * rise, 0.5, 0.5, 4).setAlpha(0.9 * (1 - k * 0.7)).setScale(0.6 + k * 0.7); }
     });
     for (const [id, o] of this.ents) if (!live.has(id)) { o.destroy(); this.ents.delete(id); }
     // Hero

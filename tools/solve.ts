@@ -1,5 +1,5 @@
 /* Proves a level (or its underground) is finishable by searching real button inputs through the real game rules.
-   Usage: solve.ts <easy|normal|hard> <city> [bonus] */
+   Usage: solve.ts <easy|normal|hard> <city> [bonus|nosteam] */
 import { World } from '../src/sim/world';
 import { CITIES } from '../src/cities';
 import { Input } from '../src/sim/types';
@@ -8,6 +8,7 @@ import { writeFileSync } from 'fs';
 const I = (o: Partial<Input>): Input => ({ left: false, right: false, down: false, jump: false, run: false, ...o });
 const ACTS = [I({ right: true, run: true }), I({ right: true, run: true, jump: true }), I({ right: true }), I({ right: true, jump: true }), I({}), I({ left: true }), I({ jump: true }), I({ left: true, jump: true })];
 const HOLD = 8, cityId = process.argv[3] ?? 'hong-kong', city = CITIES.find(c => c.id === cityId)!.load(), bonus = process.argv[4] === 'bonus';
+if (process.argv[4] === 'nosteam') city.vents = [];
 type N = { s: any; prev: N | null; a: number; x: number; key?: string };
 const level = (process.argv[2] ?? 'normal') as keyof typeof LEVELS;
 const w = new World(city, undefined, LEVELS[level]);
@@ -33,5 +34,5 @@ for (; steps < 1500 && front.length && !done; steps++) {
 }
 if (!done) { console.log(cityId, level, bonus ? 'bonus' : '', 'NOT FINISHED, furthest', high); process.exit(1); }
 const path: number[] = []; for (let n: N | null = done; n && n.a >= 0; n = n.prev) path.unshift(n.a);
-writeFileSync(`tools/route-${cityId}-${bonus ? 'bonus' : level}.json`, JSON.stringify({ hold: HOLD, acts: ACTS, path }));
+if (process.argv[4] !== 'nosteam') writeFileSync(`tools/route-${cityId}-${bonus ? 'bonus' : level}.json`, JSON.stringify({ hold: HOLD, acts: ACTS, path }));
 console.log(cityId, bonus ? 'bonus' : level, 'FINISHED in', (path.length * HOLD / 60).toFixed(1), 's, hearts left', done.s.hearts);

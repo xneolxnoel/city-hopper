@@ -37,17 +37,18 @@ export function newYork() {
   b.liquid(229, 262, T.ROAD);
   b.vehicle('cab', 229.5, 4, 0, { dx: 1, period: 3.5 }); b.vehicle('citybus', 235.5, 5, 2, { dx: 1, period: 4 }); b.vehicle('cab', 242.5, 4, 0, { dx: 1, period: 3.5, phase: 0.5 }); b.vehicle('tourbus', 248.5, 7, 2, { mode: 'ride', dx: 7, period: 4 });
   b.ledge('sign', 239, 3, 6, 'HOTEL', '#ffd04a'); b.postcard(240, 10.4); b.coins(230, 233, 3); b.coins(243, 246, 3); b.coins(252, 258, 5); b.enemy('kite', 252, 6);
-  b.ground(263, 279); b.checkpoint(264.5); b.decor('shop1', 266); b.packet(269, 3); b.enemy('basket', 270); b.crates(272, 1);
-  b.vent(276, 2, 0, 11); b.coins(276, 277, 5); b.coins(276, 277, 7);
+  b.ground(263, 279); b.checkpoint(264.5); b.decor('shop1', 266); b.enemy('basket', 272);
+  // Two ways up the first tower: climb the sheds, or lean on the wall in the steam
+  b.ledge('shed', 269, 4, 3); b.ledge('shed', 273, 4, 6); b.coins(270, 271, 4); b.coins(274, 275, 7); b.vent(278, 2, 0, 11); b.coins(278, 279, 3); b.coins(278, 279, 5);
 
   // ---------- 3. Empire State Building: set-back towers, up and down ----------
   b.ground(280, 290, 8); b.checkpoint(281.5, 8, true); b.packet(285, 11, 'tart'); b.enemy('pigeon', 288, 8);
   b.ground(291, 298, 11); b.decor('vent', 293, 11); b.enemy('basket', 296, 11); b.ground(299, 309, 14); b.decor('tank', 301, 14); b.brick(303, 307, 17); b.packet(305, 17, 'fishball'); b.enemy('trolley', 308, 14);
-  b.ground(313, 319, 9); b.enemy('pigeon', 317, 9); b.coins(310, 312, 14); b.ground(323, 333, 3); b.checkpoint(324.5, 3); b.enemy('basket', 328, 3); b.packet(327, 6, 'coin');
+  b.ground(313, 319, 9); b.enemy('pigeon', 317, 9); b.coins(310, 312, 14); b.ground(323, 333, 3); b.checkpoint(324.5, 3); b.enemy('basket', 328, 3); b.ledge('shed', 326, 4, 6); b.coins(327, 328, 7);
   b.vent(331, 2, 3, 12); b.coins(331, 332, 7); b.coins(331, 332, 9); b.ledge('sign', 334, 3, 9, 'DELI', '#8fe07a'); b.coins(334, 336, 10); b.vehicle('gondola', 338.5, 3, 9, { dy: 6.5, period: 5.5 }); b.coins(339, 340, 18);
   b.ground(343, 355, 15); b.checkpoint(344.5, 15); b.decor('tank', 350, 15); b.packet(347, 18); b.packet(348, 18, 'tea'); b.enemy('basket', 351, 15); b.enemy('trolley', 354, 15);
   b.vehicle('gondola', 356.5, 3, 15, { dx: 3.5, period: 5 }); b.vehicle('gondola', 364.5, 3, 15, { dx: 3.5, dy: -2, period: 5, phase: 0.5 }); b.coins(358, 361, 18); b.coins(365, 369, 17); b.enemy('kite', 369, 18);
-  b.ground(372, 382, 11); b.enemy('pigeon', 375, 11); b.vent(379, 2, 11, 18); b.coins(379, 380, 15); b.postcard(379, 20.4);
+  b.ground(372, 382, 11); b.enemy('pigeon', 375, 11); b.vent(379, 2, 11, 18); b.coins(379, 380, 15); b.postcard(379, 20.4); b.ledge('sign', 375, 3, 13, 'JAZZ', '#6fd8f0');
   b.ledge('sign', 383, 3, 14, 'BAGEL', '#ffd04a'); b.coins(383, 385, 15);
   b.ground(389, 433, 15); b.checkpoint(390.5, 15); b.packet(395, 18); b.packet(396, 18, 'fishball'); b.packet(397, 18); b.enemy('basket', 398, 15); b.enemy('pigeon', 402, 15);
   b.vent(408, 2, 15, 21.6); b.coins(408, 409, 18); b.coins(408, 409, 20);

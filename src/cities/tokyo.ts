@@ -50,6 +50,7 @@ export function tokyo() {
   b.ground(297, 304, 6); b.enemy('basket', 302, 6); b.coins(298, 303, 7);
   b.ground(305, 332, 1); b.checkpoint(307.5, 1); b.enemy('pigeon', 312, 1); b.enemy('basket', 317, 1); b.packet(311, 4, 'tea'); b.packet(312, 4);
   b.ledge('sign', 325, 4, 3, '居酒屋', '#ff5fa8'); b.coins(325, 328, 4); b.belt(317, 322, 6, 1); b.coins(318, 321, 8);
+  b.ledge('sign', 323, 3, 9, '寿司', '#ffcc3d'); b.coins(323, 325, 10);
   b.vehicle('gondola', 312.5, 3, 7, { dy: 5.5, period: 5 }); b.coins(313, 314, 14);
   b.ledge('sign', 317, 3, 12, '寿司', '#4fd8e8'); b.ledge('sign', 323, 3, 12, '天丼', '#8fe07a'); b.ledge('sign', 329, 3, 13, '焼鳥', '#ff8a4a'); b.coins(317, 319, 13); b.coins(323, 325, 13); b.coins(329, 331, 14); b.enemy('kite', 331, 9);
   b.ground(333, 345, 15); b.checkpoint(334.5, 15); b.decor('tank', 337, 15); b.enemy('basket', 340, 15); b.packet(342, 18, 'fishball');

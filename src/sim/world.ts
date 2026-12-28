@@ -36,6 +36,8 @@ const spendHeart = (s: WorldState) => --s.hearts > 0;
 export class World {
   s: WorldState;
   events: GameEvent[] = [];
+  /** Set once steam has carried the player, so the tip can stop. */
+  lifted = false;
   constructor(public city: CityDef, carry?: { score: number; coins: number; checkpoint: number; postcards: number[] }, public diff: Difficulty = LEVELS.normal) {
     const cp = carry?.checkpoint ?? -1;
     const at = cp >= 0 ? city.checkpoints[cp] : city.start;
@@ -58,8 +60,6 @@ export class World {
     };
   }
 
-  /** Steam blows for 3.4 seconds, then rests for 1.1. */
-  ventOn(i: number) { return (this.s.tick + i * 90) % 270 < 204; }
   usesCheckpoint(i: number) { return this.diff.allCheckpoints || this.city.checkpoints[i].border; }
   tile(cx: number, cy: number) {
     if (cx < 0 || cx >= this.city.cols) return T.GROUND;
@@ -230,8 +230,8 @@ export class World {
     }
     if (!inp.jump || p.vy >= 0) p.jumpHeld = false;
     if (p.vy >= 0) p.boost = false;
-    const vent = city.vents.find((v, i) => this.ventOn(i) && p.x + 5 > v.x && p.x + 5 < v.x + v.w && p.y + p.h <= v.y + 1 && p.y + p.h > v.top - 24);
-    if (vent) { p.vy += (-215 * Math.max(-0.4, Math.min(1, (p.y + p.h - vent.top) / 20)) - p.vy) * 0.16; p.jumpHeld = false; p.boost = false; }
+    const vent = city.vents.find(v => p.x + 5 > v.x && p.x + 5 < v.x + v.w && p.y + p.h <= v.y + 1 && p.y + p.h > v.top - 24);
+    if (vent) { this.lifted = true; p.vy += (-215 * Math.max(-0.4, Math.min(1, (p.y + p.h - vent.top) / 20)) - p.vy) * 0.16; p.jumpHeld = false; p.boost = false; }
     else p.vy = Math.min(275, p.vy + (p.boost ? 540 : p.jumpHeld ? (p.fast ? 540 : 450) : 1560) * DT);
 
     if (this.moveX(p, p.vx * DT)) p.vx = 0;

@@ -40,3 +40,7 @@
 - Tokyo: belts with yellow arrows carry you; low bricks to jump on the train roof; a climb up a shaft before the tower. Station: moving trains as stepping stones, belts overhead; falling onto the tracks is safe.
 - New York: walk over Brooklyn Bridge; street steam lifts you to signs and roofs. Station: train below, walkway above.
 - Time limits: Easy 500, Normal 330, Hard 230. Music is original (src/music.ts), checked by tools/music.ts.
+
+# Change: the New York wall
+- Holding Right from Times Square rides the steam to the first Empire State roof; two green sheds are a second way up. Steam never stops. Near the first steam: "Stand on the steam to float up", until used once.
+- `solve.ts normal new-york nosteam` must pass; `tools/walk.ts` shows where holding right gets a newcomer.
