@@ -4,7 +4,7 @@ import { BlockContent, CityDef, EnemyKind, G, ROWS, T, TS, VehicleKind, Visual }
 export class CityBuilder {
   d: CityDef;
   constructor(meta: Pick<CityDef, 'id' | 'name' | 'zh' | 'time' | 'cols' | 'mainCols'>) {
-    this.d = { ...meta, grid: new Uint8Array(meta.cols * ROWS), contents: {}, zones: [], platforms: [], enemies: [], items: [], visuals: [], decor: [], warps: [], checkpoints: [], start: { x: 40, y: G * TS }, goal: { x: 0, top: 0, base: 0, door: 0 } };
+    this.d = { ...meta, grid: new Uint8Array(meta.cols * ROWS), contents: {}, skin: {}, zones: [], platforms: [], enemies: [], items: [], visuals: [], decor: [], warps: [], checkpoints: [], start: { x: 40, y: G * TS }, goal: { x: 0, top: 0, base: 0, door: 0 } };
   }
   set(cx: number, cy: number, t: number) { this.d.grid[cy * this.d.cols + cx] = t; }
   ground(x0: number, x1: number, h = 0) { for (let x = x0; x <= x1; x++) for (let y = G - h; y < ROWS; y++) this.set(x, y, T.GROUND); }

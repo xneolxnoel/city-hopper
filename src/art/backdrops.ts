@@ -1,10 +1,11 @@
 import { canvas, disc, Rect, rng, zh } from './px';
 import { ZoneTheme } from '../sim/types';
+import { tkBackdrop } from './tokyo';
 
 export interface Layer { key: string; c: HTMLCanvasElement; speed: number; y: number; drift?: number; }
 const W = 800, H = 224;
 
-function sky(stops: string[]) {
+export function sky(stops: string[]) {
   return canvas(400, H, (r, g) => {
     const n = stops.length, band = H / n;
     stops.forEach((c, i) => {
@@ -13,7 +14,7 @@ function sky(stops: string[]) {
     });
   });
 }
-function clouds(c: string, c2: string) {
+export function clouds(c: string, c2: string) {
   return canvas(W, 100, r => { const q = rng(9); for (let i = 0; i < 9; i++) { const x = i * 88 + q() * 30, y = 14 + q() * 62, w = 34 + q() * 40; r(x, y, w, 5, c); r(x + 7, y - 4, w * 0.55, 4, c); r(x - 6, y + 4, w + 14, 3, c2); } });
 }
 /** Hong Kong Island: recognisable towers in front of the Peak ridge. */
@@ -85,6 +86,7 @@ export function backdrop(t: ZoneTheme): Layer[] {
     { key: 'is2', c: island({ hill: '#1f3558', far: '#29426a', a: '#233a66', b: '#1c4a6c', lit: '#ffd27a', edge: '#6fd0d8', water: ['#1d3c62', '#1a3557', '#172e4d', '#142843'] }, 160, 260), speed: 0.1, y: 0 },
     { key: 'tr2', c: canvas(W, 150, r => { const q = rng(12); for (let x = -10; x < W; x += 15) { const y = 22 + Math.sin(x / 63.66) * 10 + q() * 10, c = q() > 0.5 ? '#173f43' : '#1b4a48'; disc(r, x + 6, y, 12, c); r(x - 8, y, 30, 150, '#143739'); } for (let i = 0; i < 60; i++) disc(r, q() * W, 44 + q() * 90, 6, '#17403f'); }), speed: 0.35, y: 156 },
   ];
+  if (t !== 'metro') return tkBackdrop(t);
   return [
     { key: 'mt', c: canvas(400, H, (r, g) => { r(0, 0, 400, H, '#cfd6d0'); for (let y = 0; y < H; y += 8) for (let x = 0; x < 400; x += 8) r(x, y, 7, 7, (x * 7 + y * 13) % 5 === 0 ? '#b9d8d0' : '#c6d3cc'); r(0, 40, 400, 26, '#1f3f8a'); for (const x of [30, 230]) { zh(r, '香港', x, 41, '#fff', false, 2); }
       r(0, 78, 400, 116, '#59657a'); for (let x = 0; x < 400; x += 50) { r(x + 3, 84, 44, 110, '#a9cdd6'); r(x + 3, 84, 44, 6, '#dbeef0'); r(x + 24, 84, 2, 110, '#59657a'); r(x + 8, 98, 12, 34, '#c8e2e6'); r(x + 30, 98, 12, 34, '#c8e2e6'); } g.fillStyle = '#d6dfdc80'; g.fillRect(0, 0, 400, H); }), speed: 0.5, y: 0 },

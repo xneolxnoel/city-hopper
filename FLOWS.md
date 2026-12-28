@@ -20,3 +20,7 @@
 - Title offers Easy, Normal (default), Hard; hearts, lives and time match; Try again keeps the choice; Change level returns to title.
 # Change: station scenery must not look like platforms
 - 出口 and 地鐵 kiosks, the underground exit and the station wall have no bright horizontal bar; street lamps are pale. Yellow bamboo stays jump-through.
+# Change: Tokyo and city choice
+- Title has Hong Kong (default) and Tokyo; choosing one swaps the name plate and background straight away. Start plays the chosen city.
+- Tokyo: Asakusa, Shibuya, Tokyo Tower plates; each has its own tune. 地下鉄 entrance: Down, ride the yellow train, exit comes out at Shibuya.
+- Clear screen: Next goes to the other city, Play again repeats, Menu returns to the title. Best scores are kept per city and level.

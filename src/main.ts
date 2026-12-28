@@ -14,13 +14,21 @@ const show = (id: string, on: boolean) => { $(id).hidden = !on; };
 const sound = new Sound();
 let state: 'title' | 'play' | 'pause' | 'over' | 'clear' = 'title';
 let level: Level = 'normal', hearts = -1, placeT = 0;
-const best: Record<Level, number> = { easy: 0, normal: 0, hard: 0 };
+let city = CITIES[0];
+const best: Record<string, number> = {}, slot = () => `${city.id}/${level}`;
 
 function lettering(c: HTMLCanvasElement, text: string, scale: number, color = '#111') {
   c.width = ([...text].length * 13 - 1) * scale; c.height = 12 * scale; const g = c.getContext('2d')!;
   zh((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, text, 0, 0, color, false, scale);
 }
-document.querySelectorAll<HTMLCanvasElement>('canvas[data-zh]').forEach(c => lettering(c, c.dataset.zh!, +c.dataset.scale!, c.dataset.color));
+$('cities').insertAdjacentHTML('beforeend', CITIES.map((c, i) => `<label><input type="radio" name="city" value="${c.id}"${i ? '' : ' checked'}><span>${c.name}</span></label>`).join(''));
+/** Puts the chosen city on the title plate, the passport stamp and the live background. */
+function pickCity(id: string) {
+  city = CITIES.find(c => c.id === id)!; const next = CITIES[(CITIES.indexOf(city) + 1) % CITIES.length];
+  lettering($('t-zh'), city.zh, 3); lettering($('c-zh'), city.zh, 3, '#b3202b'); $('c-name').textContent = city.name; $('next').textContent = `Next: ${next.name}`; $('next').dataset.city = next.id;
+  document.querySelector<HTMLInputElement>(`#cities input[value="${id}"]`)!.checked = true;
+}
+pickCity(city.id);
 const set = (id: string, v: string) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
 
 const scene = new GameScene({
@@ -33,10 +41,10 @@ const scene = new GameScene({
   },
   popup(t, x, y) { const e = document.createElement('span'); e.textContent = t; e.style.left = `${x * 100}%`; e.style.top = `${Math.max(0.16, y) * 100}%`; e.addEventListener('animationend', () => e.remove()); $('pops').append(e); },
   zone(z) { if (state !== 'play') return; const p = $('place'); lettering(p.querySelector('canvas')!, z.zh, 2); p.querySelector('span')!.textContent = z.name; p.classList.add('on'); clearTimeout(placeT); placeT = window.setTimeout(() => p.classList.remove('on'), 2200); },
-  over() { best[level] = Math.max(best[level], scene.world.s.score); sound.stop(); sound.fx('over'); set('o-text', `Score ${scene.world.s.score}. Best on ${LEVELS[level].name} ${best[level]}.`); go('over'); $('retry').focus(); },
+  over() { best[slot()] = Math.max(best[slot()] ?? 0, scene.world.s.score); sound.stop(); sound.fx('over'); set('o-text', `Score ${scene.world.s.score}. Best on ${LEVELS[level].name} ${best[slot()]}.`); go('over'); $('retry').focus(); },
   clear(s) {
-    const isBest = s.score > best[level]; best[level] = Math.max(best[level], s.score);
-    $('c-stats').innerHTML = [['Level', LEVELS[level].name], ['Score', s.score], ['Coins', s.coins], ['Postcards', `${s.postcards.length} of 3`], ['Flag bonus', s.flagBonus], [isBest ? 'New best' : 'Best', best[level]]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); go('clear'); $('again').focus();
+    const isBest = s.score > (best[slot()] ?? 0); best[slot()] = Math.max(best[slot()] ?? 0, s.score);
+    $('c-stats').innerHTML = [['Level', LEVELS[level].name], ['Score', s.score], ['Coins', s.coins], ['Postcards', `${s.postcards.length} of 3`], ['Flag bonus', s.flagBonus], [isBest ? 'New best' : 'Best', best[slot()]]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); go('clear'); $('next').focus();
   },
 }, sound, CITIES[0].load);
 
@@ -52,6 +60,8 @@ const pause = () => { if (state !== 'play') return; scene.running = false; sound
 const resume = () => { if (state !== 'pause') return; go('play'); scene.running = true; if (scene.world.s.mode === 'play') sound.resume(); };
 const mute = () => { sound.setMuted(!sound.muted); $('b-mute').textContent = sound.muted ? 'Sound off' : 'Sound on'; $('b-mute').setAttribute('aria-pressed', String(sound.muted)); };
 $('play').onclick = $('retry').onclick = $('again').onclick = start; $('resume').onclick = resume; $('b-pause').onclick = pause; const home = () => { sound.stop(); go('title'); scene.toTitle(); document.querySelector<HTMLInputElement>('#levels input:checked')!.focus(); };
+$('cities').addEventListener('change', e => { pickCity((e.target as HTMLInputElement).value); scene.setCity(city.load); });
+$('next').onclick = () => { pickCity($('next').dataset.city!); scene.setCity(city.load); start(); };
 $('quit').onclick = home; document.querySelectorAll<HTMLButtonElement>('.home').forEach(b => b.onclick = home); $('b-mute').onclick = e => { mute(); (e.currentTarget as HTMLElement).blur(); };
 
 // Each action counts its holders, so a key and a touch button never cancel each other.
@@ -62,7 +72,7 @@ function clearInput() { held.clear(); sync(); document.querySelectorAll('#pad .o
 addEventListener('keydown', e => {
   if (e.code === 'KeyP' || e.code === 'Escape') { state === 'pause' ? resume() : pause(); return; }
   if (e.code === 'KeyM') return mute(); if (e.code === 'Backquote') { $('fps').hidden = !$('fps').hidden; return; }
-  if (state === 'title' && (e.code === 'Space' || e.code === 'Enter') && (document.activeElement === document.body || (document.activeElement as HTMLInputElement).name === 'level')) { e.preventDefault(); return start(); }
+  if (state === 'title' && (e.code === 'Space' || e.code === 'Enter') && (document.activeElement === document.body || (document.activeElement as HTMLInputElement).type === 'radio')) { e.preventDefault(); return start(); }
   const k = KEYS[e.code]; if (k && state === 'play') { e.preventDefault(); if (!e.repeat) { held.set(e.code, k); sync(); } }
 });
 addEventListener('keyup', e => { if (held.delete(e.code)) sync(); });
@@ -78,6 +88,6 @@ go('title');
 
 Object.assign(window, {
   advanceTime: (ms: number) => scene.advance(ms),
-  render_game_to_text: () => { const s = scene.world.s, p = s.p; return JSON.stringify({ note: 'pixels, origin top-left, y down', state, mode: s.mode, tick: s.tick, lives: scene.lives, score: s.score, coins: s.coins, time: Math.ceil(s.time), checkpoint: s.checkpoint, postcards: s.postcards.length, player: { x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(p.vx), big: p.big, balls: p.balls, tea: +p.tea.toFixed(1), grounded: p.grounded }, enemies: s.enemies.filter(e => Math.abs(e.x - p.x) < 250).map(e => [e.kind, Math.round(e.x), Math.round(e.y), e.state]) }); },
+  render_game_to_text: () => { const s = scene.world.s, p = s.p; return JSON.stringify({ note: 'pixels, origin top-left, y down', city: city.id, state, mode: s.mode, tick: s.tick, lives: scene.lives, score: s.score, coins: s.coins, time: Math.ceil(s.time), checkpoint: s.checkpoint, postcards: s.postcards.length, player: { x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(p.vx), big: p.big, balls: p.balls, tea: +p.tea.toFixed(1), grounded: p.grounded }, enemies: s.enemies.filter(e => Math.abs(e.x - p.x) < 250).map(e => [e.kind, Math.round(e.x), Math.round(e.y), e.state]) }); },
   __scene: scene, __Sound: Sound,
 });

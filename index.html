@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23d92b35%27 d=%27M1 1h14v14H1z%27/%3E%3Cpath fill=%27%23ffd45a%27 d=%27M5 5h6v7H5z%27/%3E%3C/svg%3E"><title>City Hopper: Hong Kong</title><meta name="description" content="A side-scrolling platform game through Hong Kong, from Mong Kok to the Peak."><meta name="theme-color" content="#1b1a2e"></head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23d92b35%27 d=%27M1 1h14v14H1z%27/%3E%3Cpath fill=%27%23ffd45a%27 d=%27M5 5h6v7H5z%27/%3E%3C/svg%3E"><title>City Hopper</title><meta name="description" content="A side-scrolling platform game through the world's great cities: Hong Kong and Tokyo."><meta name="theme-color" content="#1b1a2e"></head>
 <body><main id="app">
   <div id="wrap"><div id="stage">
     <div id="game" role="img" aria-label="City Hopper game view"></div>
@@ -16,8 +16,9 @@
     <div id="place" aria-live="polite"><canvas></canvas><span></span></div>
     <div id="hint" hidden></div>
     <section id="title" class="screen">
-      <h1 class="plate"><canvas data-zh="香港" data-scale="3" aria-hidden="true"></canvas><span>City Hopper</span><small>Hong Kong</small></h1>
-      <fieldset id="levels"><legend>Difficulty</legend>
+      <h1 class="plate"><canvas id="t-zh" aria-hidden="true"></canvas><span>City Hopper</span></h1>
+      <fieldset id="cities" class="pick"><legend>City</legend></fieldset>
+      <fieldset id="levels" class="pick"><legend>Difficulty</legend>
         <label><input type="radio" name="level" value="easy"><span>Easy<small>5 hearts, 5 lives</small></span></label>
         <label><input type="radio" name="level" value="normal" checked><span>Normal<small>3 hearts, 3 lives</small></span></label>
         <label><input type="radio" name="level" value="hard"><span>Hard<small>1 heart, 3 lives</small></span></label>
@@ -27,8 +28,8 @@
       <p class="keys touch">Hold Run for longer jumps. Press Down at the station entrance.</p>
     </section>
     <section id="pause" class="screen dim" hidden><div class="panel"><h2>Paused</h2><p id="tune"></p><button id="resume" class="btn">Resume</button><button id="quit" class="btn alt">Quit to title</button></div></section>
-    <section id="over" class="screen dim" hidden><div class="panel"><h2>Game over</h2><p id="o-text"></p><button id="retry" class="btn">Try again</button><button class="btn alt home">Change level</button></div></section>
-    <section id="clear" class="screen dim" hidden><div class="panel card"><div class="stamp"><canvas data-zh="香港" data-scale="3" data-color="#b3202b" aria-hidden="true"></canvas><span>Hong Kong</span></div><div><h2>City stamped</h2><dl id="c-stats"></dl><div class="row"><button id="again" class="btn">Play again</button><button class="btn alt home">Change level</button></div></div></div></section>
+    <section id="over" class="screen dim" hidden><div class="panel"><h2>Game over</h2><p id="o-text"></p><button id="retry" class="btn">Try again</button><button class="btn alt home">Menu</button></div></section>
+    <section id="clear" class="screen dim" hidden><div class="panel card"><div class="stamp"><canvas id="c-zh" aria-hidden="true"></canvas><span id="c-name"></span></div><div><h2>City stamped</h2><dl id="c-stats"></dl><div class="row"><button id="next" class="btn"></button><button id="again" class="btn alt">Play again</button><button class="btn alt home">Menu</button></div></div></div></section>
     <pre id="fps" hidden></pre>
   </div>
     <nav id="tools"><button id="b-pause" aria-label="Pause" title="Pause (P)" hidden>Pause</button><button id="b-mute" aria-pressed="false" title="Sound (M)">Sound on</button></nav>
