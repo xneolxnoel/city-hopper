@@ -18,7 +18,7 @@ export class GameScene extends Phaser.Scene {
   private bgs = new Map<string, { zone: Zone; parts: { o: Phaser.GameObjects.TileSprite; speed: number; y: number; drift: number }[] }>();
   private cells = new Map<string, Img>(); private halos = new Map<string, Phaser.GameObjects.Rectangle>(); private ents = new Map<number, Img>(); private lanterns: Img[] = []; private flagImg!: Img; private hero!: Img;
   private bits: { o: Img; vx: number; vy: number; t: number; g: number }[] = []; private water: { x: number; y: number }[] = [];
-  private zone?: Zone; private camX = 0; private camY = 0; private snap = true; private worldObjs: Phaser.GameObjects.GameObject[] = [];
+  private sprung = new Map<number, number>(); private zone?: Zone; private camX = 0; private camY = 0; private snap = true; private worldObjs: Phaser.GameObjects.GameObject[] = [];
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   constructor(public hooks: Hooks, public sound2: Sound, private load2: () => CityDef) { super('game'); }
   /** Switches the title screen (and the next game) to another city. */
@@ -41,13 +41,14 @@ export class GameScene extends Phaser.Scene {
     for (const k of ['brick', 'packet', 'packet2', 'used', 'shard'] as const) this.tex(k, () => S.block(k));
     this.tex('lantern0', () => S.lantern(false)); this.tex('lantern1', () => S.lantern(true)); this.tex('signal0', () => S.enemy('signal', 0)); this.tex('signal1', () => S.enemy('signal', 1)); this.tex('flag', S.flag); this.tex('tiles', S.tileset);
     for (const [k, c] of [['white', '#ffffff'], ['spray', '#a8ecec'], ['dust', '#e8dcc8']]) this.tex(k, () => { const e = document.createElement('canvas'); e.width = e.height = 2; const g = e.getContext('2d')!; g.fillStyle = c; g.fillRect(0, 0, 2, 2); return e; });
+    this.tex('bounce', S.trampoline); this.tex('puff', S.puff); this.tex('grate', () => S.grate(32)); for (let f = 0; f < 4; f++) this.tex(`belt-${f}`, () => S.belt(f));
     this.backdrops();
     this.newWorld(); this.hooks.zone(this.zone!);
     this.game.events.emit('booted');
   }
 
   newWorld(carry?: ConstructorParameters<typeof World>[1]) {
-    this.worldObjs.forEach(o => o.destroy()); this.worldObjs = []; this.cells.clear(); this.halos.clear(); this.ents.clear(); this.lanterns = []; this.bits = []; this.water = [];
+    this.worldObjs.forEach(o => o.destroy()); this.worldObjs = []; this.cells.clear(); this.halos.clear(); this.ents.clear(); this.lanterns = []; this.bits = []; this.water = []; this.sprung.clear();
     const c = this.city; this.world = new World(c, carry, this.diff); this.floor = G * TS; this.snap = true; this.acc = 0; this.zone = undefined;
     const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => { this.worldObjs.push(o); return o; };
     for (const d of c.decor) { const k = this.tex(`d-${c.id}-${d.key}`, () => S.decor(d.key, c.id)); keep(this.add.image(d.x, d.y, k).setOrigin(0, 1).setDepth(-20)); }
@@ -59,10 +60,11 @@ export class GameScene extends Phaser.Scene {
       else if (t === T.WATER) { this.map.putTileAt(y === G ? S.TILE.water0 : S.TILE.deep, x, y); if (y === G) this.water.push({ x, y }); }
       else if (t === T.ROAD) this.map.putTileAt(y === G ? S.TILE.road : S.TILE.road2, x, y);
       if (t === T.BRICK || t === T.PACKET || t === T.CRATE) this.halos.set(`${x},${y}`, keep(this.add.rectangle(x * 16 + 8, y * 16 + 8, 20, 20, 0x1b1a2e).setDepth(-1)));
-      if (t === T.BRICK || t === T.PACKET || t === T.COIN) this.cells.set(`${x},${y}`, keep(this.add.image(x * 16 + 8, y * 16 + 8, t === T.BRICK ? 'brick' : t === T.PACKET ? this.skin('packet') : 'coin-0').setDepth(2)));
+      if ([T.BRICK, T.PACKET, T.COIN, T.BOUNCE, T.BELT_R, T.BELT_L].includes(t as 2)) this.cells.set(`${x},${y}`, keep(this.add.image(x * 16 + 8, y * 16 + 8, t === T.BOUNCE ? 'bounce' : t === T.BELT_R || t === T.BELT_L ? 'belt-0' : t === T.BRICK ? 'brick' : t === T.PACKET ? this.skin('packet') : 'coin-0').setDepth(2).setFlipX(t === T.BELT_L)));
     }
     c.visuals.forEach((v, i) => !this.attract && keep(this.add.image(v.col * 16 - (v.kind === 'buoy' ? 1 : 2), v.row * 16, this.tex(`v-${c.id}-${i}`, () => S.visual(v))).setOrigin(0, 0).setDepth(v.kind === 'bamboo' || v.kind === 'torii' || v.kind === 'shed' ? -5 : 1)));
     c.checkpoints.forEach((p, i) => this.lanterns.push(keep(this.add.image(p.x, p.y, i <= this.world.s.checkpoint ? this.skin('lantern1') : this.skin('lantern0')).setOrigin(0.5, 1).setDepth(-4).setVisible(this.world.usesCheckpoint(i)))));
+    if (!this.attract) for (const v of c.vents) keep(this.add.image(v.x, v.y, 'grate').setOrigin(0, 0).setDepth(3));
     // Surface of the street, water or hillside in each column; -1 over an open drop.
     this.floors = Array.from({ length: c.cols }, (_, x) => { let y = ROWS; while (y > 0 && [T.GROUND, T.WATER, T.ROAD].includes(c.grid[(y - 1) * c.cols + x] as 1)) y--; return y === ROWS ? -1 : y * TS; });
     const g = c.goal; keep(this.add.rectangle(g.x + 1, g.top, 3, g.base - g.top, 0xe8ecf4).setOrigin(0, 0).setDepth(1)); keep(this.add.rectangle(g.x + 4, g.top, 1, g.base - g.top, 0x7f8aa6).setOrigin(0, 0).setDepth(1));
@@ -104,6 +106,7 @@ export class GameScene extends Phaser.Scene {
     if (e.t === 'break') { const c = this.cells.get(`${e.x / 16},${e.y / 16}`); c?.setVisible(false); this.halos.get(`${e.x / 16},${e.y / 16}`)?.setVisible(false); this.burst('shard', e.x + 8, e.y + 8, 5, 90, 800, 1.6); }
     if (e.t === 'coin') { const c = this.cells.get(`${Math.floor(e.x / 16)},${Math.floor(e.y / 16)}`); if (c?.texture.key.startsWith('coin')) c.setVisible(false); this.burst('white', e.x, e.y, 5, 50, 100, 0.2); }
     if (e.t === 'coinpop') { const o = this.add.image(e.x + 8, e.y - 6, 'coin-0').setDepth(12); this.worldObjs.push(o); this.bits.push({ o, vx: 0, vy: -200, t: 0.45, g: 800 }); }
+    if (e.t === 'spring') { const m = Math.floor(e.x / 16); for (let i = -1; i < 2; i++) this.sprung.set(m + i, this.world.s.tick); }
     if (e.t === 'splash') this.burst('spray', e.x, e.y, 14, 110, 600, 1.5);
     if (e.t === 'land') this.burst('dust', e.x, e.y - 1, 4, 34, 60, 0.2);
     if (e.t === 'stomp' || e.t === 'kick' || e.t === 'puff') this.burst('white', e.x, e.y + 4, 6, 70, 200, 0.3);
@@ -124,14 +127,14 @@ export class GameScene extends Phaser.Scene {
     // Keep the ground under the player on screen, so every jump down can be judged; rise only when headroom runs out.
     const under = this.floors[Math.floor((p.x + 5) / TS)] ?? -1; if (under >= 0) this.floor = under;
     let ty = ROWS * TS - VIEW_H;
-    if (s.mode === 'dying') ty = this.camY; else if (!bonus) ty = Math.max(-64, Math.min(ty, this.floor + 32 - VIEW_H, y - (p.grounded ? 34 : 6)));
+    if (s.mode === 'dying') ty = this.camY; else if (bonus) ty = Math.max(-8, Math.min(ty, y - (p.grounded ? 70 : 42))); else ty = Math.max(-64, Math.min(ty, this.floor + 32 - VIEW_H, y - (p.grounded ? 34 : 6)));
     this.camX = tx; if (this.snap) { this.camY = ty; this.snap = false; } else this.camY += (ty - this.camY) * 0.12;
     cam.setScroll(Math.round(this.camX * SCALE) / SCALE, Math.round(this.camY * SCALE) / SCALE);
     const vx = cam.scrollX, col = (vx + VIEW_W / 2) / TS, climb = ROWS * TS - VIEW_H - cam.scrollY;
     // Backdrops fade into each other around district borders
     for (const { zone, parts } of this.bgs.values()) {
       const under = zone.x0 > c.mainCols; let a = under ? (bonus ? 1 : 0) : bonus ? 0 : Phaser.Math.Clamp((col - zone.x0) / 14 + 0.5, 0, 1); if (zone.x0 === 0 && !bonus) a = 1;
-      for (const q of parts) { q.o.setVisible(a > 0).setAlpha(a); if (a > 0) { q.o.tilePositionX = vx * q.speed + now * q.drift / 60; q.o.y = q.y + climb * q.speed * 0.8; } }
+      for (const q of parts) { q.o.setVisible(a > 0).setAlpha(a); if (a > 0) { q.o.tilePositionX = vx * q.speed + now * q.drift / 60; q.o.y = under ? q.y : q.y + climb * q.speed * 0.8; } }
     }
     const pc = (p.x + 5) / TS, z = c.zones.find(q => pc >= q.x0 && pc < q.x1 + 1) ?? c.zones[0];
     if (z !== this.zone) { this.zone = z; if (!this.attract) { this.hooks.zone(z); if (s.mode === 'play') this.sound2.play(z.theme); } }
@@ -140,7 +143,7 @@ export class GameScene extends Phaser.Scene {
     for (const [k, o] of this.cells) {
       if (!o.visible || o.x < vx - 20 || o.x > vx + VIEW_W + 20) continue;
       const i = k.indexOf(','), cx = +k.slice(0, i), cy = +k.slice(i + 1), t = s.grid[cy * c.cols + cx];
-      if (t === T.COIN) o.setTexture(`coin-${cf}`); else { if (t === T.USED) o.setTexture('used'); else if (t === T.PACKET) o.setTexture(pk); const h = s.hits[k], d = h === undefined ? 99 : s.tick - h; o.y = cy * 16 + 8 - (d < 12 ? Math.sin(d / 12 * Math.PI) * 6 : 0); }
+      if (t === T.COIN) o.setTexture(`coin-${cf}`); else if (t === T.BELT_R || t === T.BELT_L) o.setTexture(`belt-${Math.floor(now / 5) % 4}`); else if (t === T.BOUNCE) o.setScale(1, s.tick - (this.sprung.get(cx) ?? -99) < 8 ? 0.7 : 1).setOrigin(0.5, 1).setY(cy * 16 + 16); else { if (t === T.USED) o.setTexture('used'); else if (t === T.PACKET) o.setTexture(pk); const h = s.hits[k], d = h === undefined ? 99 : s.tick - h; o.y = cy * 16 + 8 - (d < 12 ? Math.sin(d / 12 * Math.PI) * 6 : 0); }
     }
     const wf = Math.floor(now / 24) % 2; for (const q of this.water) if (q.x * 16 > vx - 16 && q.x * 16 < vx + VIEW_W + 16) { const t = this.map.getTileAt(q.x, q.y); if (t) t.index = S.TILE.water0 + (q.x + wf) % 2; }
     // Entities
@@ -154,6 +157,11 @@ export class GameScene extends Phaser.Scene {
     }
     for (const i of s.items) put(i.id, this.skin(i.kind), L(i.px, i.x) + 7, L(i.py, i.y) + 15 + (i.kind === 'postcard' ? Math.sin(now / 18) * 2 : 0), 0.5, 1, i.rise > 0 ? 1 : 6);
     for (const b of s.balls) put(b.id, this.skin('ball'), L(b.px, b.x) + 3, L(b.py, b.y) + 3, 0.5, 0.5, 9);
+    if (!this.attract) c.vents.forEach((v, i) => {
+      if (v.x < vx - 60 || v.x > vx + VIEW_W + 60) return;
+      const on = this.world.ventOn(i), n = on ? 9 : 2, rise = on ? v.y - v.top + 14 : 14;
+      for (let j = 0; j < n; j++) { const k = (now / (on ? 45 : 70) + j / n) % 1; put(-1000 - i * 10 - j, 'puff', v.x + v.w / 2 + Math.sin(j * 2.4 + now / 20) * v.w * 0.28, v.y - k * rise, 0.5, 0.5, 4).setAlpha((on ? 0.8 : 0.4) * (1 - k * 0.7)).setScale(0.6 + k * 0.7); }
+    });
     for (const [id, o] of this.ents) if (!live.has(id)) { o.destroy(); this.ents.delete(id); }
     // Hero
     const run = Math.abs(p.vx) > 8, fr = Math.floor(p.anim / 9) % 4;

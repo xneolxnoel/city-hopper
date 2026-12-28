@@ -78,6 +78,10 @@ export function item(kind: string, frame = 0) {
   }, INK);
 }
 
+export function belt(frame: number) { return canvas(16, 16, r => { r(0, 0, 16, 16, INK); r(0, 0, 16, 2, '#fff6dc'); r(0, 2, 16, 8, '#4a5878'); for (let i = -1; i < 3; i++) for (let k = 0; k < 4; k++) { const x = i * 8 + frame * 2 + k; for (const y of [2 + k, 9 - k]) if (x >= 0 && x < 16) r(x, y, 2, 1, '#ffd23c'); } r(0, 11, 16, 3, '#6d7a9a'); r(3, 11, 3, 3, '#aab6d0'); r(11, 11, 3, 3, '#aab6d0'); }); }
+export function trampoline() { return canvas(16, 16, r => { r(0, 0, 16, 9, INK); r(0, 0, 16, 2, '#fff6dc'); for (let i = 0; i < 4; i++) r(i * 4, 2, 4, 5, i % 2 ? '#fff6dc' : '#e2452f'); for (const x of [2, 11]) { r(x, 9, 3, 7, INK); r(x + 1, 9, 1, 7, '#aab6d0'); } for (let i = 0; i < 3; i++) r(5 + (i % 2), 10 + i * 2, 5, 1, '#5a6478'); }); }
+export function puff() { return canvas(16, 14, r => { disc(r, 7, 7, 5, '#a9bccd'); disc(r, 3, 8, 2, '#a9bccd'); disc(r, 12, 7, 2, '#a9bccd'); disc(r, 7, 6, 4, '#ffffff'); disc(r, 10, 6, 2, '#ffffff'); }); }
+export function grate(w: number) { return canvas(w, 5, r => { r(0, 0, w, 5, INK); r(0, 0, w, 1, '#fff6dc'); for (let x = 2; x < w - 2; x += 4) r(x, 1, 2, 3, '#8892a8'); }); }
 export function block(kind: 'brick' | 'packet' | 'packet2' | 'used' | 'shard') {
   if (kind === 'shard') return canvas(6, 6, r => { r(0, 0, 6, 6, '#8f3d38'); r(0, 0, 5, 5, '#d8705c'); });
   return canvas(16, 16, r => {

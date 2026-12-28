@@ -5,7 +5,7 @@ export const G = 24;
 export const VIEW_W = 400;
 export const VIEW_H = 224;
 
-export const T = { EMPTY: 0, GROUND: 1, BRICK: 2, PACKET: 3, USED: 4, CRATE: 5, ONEWAY: 6, WATER: 8, ROAD: 9, COIN: 10 } as const;
+export const T = { EMPTY: 0, GROUND: 1, BRICK: 2, PACKET: 3, USED: 4, CRATE: 5, ONEWAY: 6, BOUNCE: 7, WATER: 8, ROAD: 9, COIN: 10, BELT_R: 11, BELT_L: 12 } as const;
 
 export type ItemKind = 'tart' | 'tea' | 'fishball' | 'postcard';
 export type BlockContent = 'coin' | 'tart' | 'tea' | 'fishball';
@@ -22,6 +22,8 @@ export interface PlatformDef {
 export interface Visual { kind: 'sign' | 'bamboo' | 'torii' | 'shed' | 'buoy'; col: number; row: number; w: number; text?: string; color?: string; }
 export interface Decor { key: string; x: number; y: number; }
 export interface Zone { theme: ZoneTheme; x0: number; x1: number; name: string; zh: string; }
+/** Street steam that lifts you to `top`; it blows in bursts. */
+export interface Vent { x: number; w: number; y: number; top: number; }
 export interface Warp { x: number; w: number; y: number; toX: number; toY: number; auto: boolean; }
 export interface CityDef {
   id: string; name: string; zh: string; time: number; cols: number;
@@ -34,7 +36,7 @@ export interface CityDef {
   zones: Zone[]; platforms: PlatformDef[];
   enemies: { kind: EnemyKind; x: number; y: number }[];
   items: { kind: ItemKind; x: number; y: number }[];
-  visuals: Visual[]; decor: Decor[]; warps: Warp[];
+  visuals: Visual[]; decor: Decor[]; warps: Warp[]; vents: Vent[];
   checkpoints: { x: number; y: number; border: boolean }[];
   start: { x: number; y: number };
   goal: { x: number; top: number; base: number; door: number };

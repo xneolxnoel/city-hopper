@@ -60,7 +60,7 @@ function go(s: typeof state) {
   show('pad', coarse && s === 'play' || coarse && matchMedia('(orientation: portrait)').matches); document.body.classList.toggle('padded', coarse); if (s !== 'play') { clearInput(); if (s !== 'pause') $('place').classList.remove('on'); show('hint', false); }
 }
 const start = () => { sound.unlock(); sound.fx('ui'); sound.stop(); sound.song = ''; hearts = -1; armed = false; tipUntil = 0; level = document.querySelector<HTMLInputElement>('#levels input:checked')!.value as Level; scene.diff = LEVELS[level]; go('play'); scene.start(); (document.activeElement as HTMLElement)?.blur(); };
-const pause = () => { if (state !== 'play') return; scene.running = false; sound.stop(); const tn = TUNES[sound.song]; $('tune').textContent = tn ? `Music: ${tn.title === tn.english ? tn.title : `${tn.title}, ${tn.english}`}` : ''; go('pause'); $('resume').focus(); };
+const pause = () => { if (state !== 'play') return; scene.running = false; sound.stop(); const tn = TUNES[sound.song]; $('tune').textContent = tn ? `Music: ${tn.title}, ${tn.style}` : ''; go('pause'); $('resume').focus(); };
 const resume = () => { if (state !== 'pause') return; go('play'); scene.running = true; if (scene.world.s.mode === 'play') sound.resume(); };
 const mute = () => { sound.setMuted(!sound.muted); $('b-mute').textContent = sound.muted ? 'Sound off' : 'Sound on'; $('b-mute').setAttribute('aria-pressed', String(sound.muted)); };
 $('play').onclick = $('retry').onclick = $('again').onclick = start; $('resume').onclick = resume; $('b-pause').onclick = pause; const home = () => { sound.stop(); go('title'); scene.toTitle(); document.querySelector<HTMLInputElement>('#levels input:checked')!.focus(); };

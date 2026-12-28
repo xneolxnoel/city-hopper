@@ -4,7 +4,7 @@ import { BlockContent, CityDef, EnemyKind, G, ROWS, T, TS, VehicleKind, Visual }
 export class CityBuilder {
   d: CityDef;
   constructor(meta: Pick<CityDef, 'id' | 'name' | 'zh' | 'time' | 'cols' | 'mainCols'>) {
-    this.d = { ...meta, grid: new Uint8Array(meta.cols * ROWS), contents: {}, skin: {}, zones: [], platforms: [], enemies: [], items: [], visuals: [], decor: [], warps: [], checkpoints: [], start: { x: 40, y: G * TS }, goal: { x: 0, top: 0, base: 0, door: 0 } };
+    this.d = { ...meta, grid: new Uint8Array(meta.cols * ROWS), contents: {}, skin: {}, zones: [], platforms: [], enemies: [], items: [], visuals: [], decor: [], warps: [], vents: [], checkpoints: [], start: { x: 40, y: G * TS }, goal: { x: 0, top: 0, base: 0, door: 0 } };
   }
   set(cx: number, cy: number, t: number) { this.d.grid[cy * this.d.cols + cx] = t; }
   ground(x0: number, x1: number, h = 0) { for (let x = x0; x <= x1; x++) for (let y = G - h; y < ROWS; y++) this.set(x, y, T.GROUND); }
@@ -17,6 +17,15 @@ export class CityBuilder {
     for (let i = 0; i < w; i++) this.set(x + i, G - 1 - h, T.ONEWAY);
     this.d.visuals.push({ kind, col: x, row: G - 1 - h, w, text, color });
   }
+  /** Trampoline: standing surface one tile above `h`, throws you about eight tiles up. */
+  bounce(x: number, w: number, h = 0) { for (let i = 0; i < w; i++) this.set(x + i, G - 1 - h, T.BOUNCE); }
+  /** Conveyor blocks at height `h`; dir 1 carries you right, -1 left. */
+  belt(x0: number, x1: number, h: number, dir: 1 | -1) { for (let x = x0; x <= x1; x++) this.set(x, G - 1 - h, dir > 0 ? T.BELT_R : T.BELT_L); }
+  vent(x: number, w: number, h: number, top: number) { this.d.vents.push({ x: x * TS, w: w * TS, y: (G - h) * TS, top: (G - top) * TS }); }
+  /** A solid slab, `top` tiles above the street and `thick` tiles deep, with open space beneath. */
+  slab(x0: number, x1: number, top: number, thick = 1) { for (let x = x0; x <= x1; x++) for (let i = 0; i < thick; i++) this.set(x, G - top + i, T.GROUND); }
+  /** Closed underground room: walls two tiles thick around x0..x1, ceiling down to row `roof`. */
+  room(x0: number, x1: number, roof: number) { this.ground(x0 - 2, x1 + 2); for (let y = 0; y < ROWS; y++) for (let x = x0 - 2; x <= x1 + 2; x++) if (y <= roof || x < x0 || x > x1) this.set(x, y, T.GROUND); }
   enemy(kind: EnemyKind, x: number, h = 0) { this.d.enemies.push({ kind, x: x * TS, y: (G - h) * TS }); }
   /** `top` is the height of the surface you stand on, in tiles above the street. */
   vehicle(kind: VehicleKind, x: number, w: number, top: number, o: { mode?: 'loop' | 'sink' | 'ride'; dx?: number; dy?: number; period?: number; phase?: number } = {}) {

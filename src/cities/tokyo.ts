@@ -1,90 +1,75 @@
 import { G, T, TS } from '../sim/types';
 import { CityBuilder } from './builder';
 
-/** Asakusa -> Sumida River -> Shibuya -> rooftops below Tokyo Tower. The hidden Ginza Line really does join Asakusa to Shibuya. */
+/** Layout idea: a city that keeps moving. Conveyor belts, a train roof with things to jump, and a shaft to climb below Tokyo Tower. The hidden Ginza Line really does join Asakusa to Shibuya. */
 export function tokyo() {
-  const b = new CityBuilder({ id: 'tokyo', name: 'Tokyo', zh: '東京', time: 260, cols: 390, mainCols: 334 });
+  const b = new CityBuilder({ id: 'tokyo', name: 'Tokyo', zh: '東京', time: 330, cols: 474, mainCols: 424 });
   b.d.skin = { pigeon: 'tanuki', kite: 'crow', basket: 'daruma', trolley: 'robot', tart: 'onigiri', tea: 'matcha', fishball: 'dango', ball: 'dangoball', postcard: 'postcardT', packet: 'fuku', packet2: 'fuku2' };
   b.d.zones = [
-    { theme: 'asakusa', x0: 0, x1: 118, name: 'Asakusa', zh: '浅草' },
-    { theme: 'shibuya', x0: 119, x1: 213, name: 'Shibuya', zh: '渋谷' },
-    { theme: 'tower', x0: 214, x1: 333, name: 'Tokyo Tower', zh: '東京タワー' },
-    { theme: 'subway', x0: 339, x1: 387, name: 'Ginza Line', zh: '銀座線' },
+    { theme: 'asakusa', x0: 0, x1: 129, name: 'Asakusa', zh: '浅草' },
+    { theme: 'shibuya', x0: 130, x1: 264, name: 'Shibuya', zh: '渋谷' },
+    { theme: 'tower', x0: 265, x1: 423, name: 'Tokyo Tower', zh: '東京タワー' },
+    { theme: 'subway', x0: 430, x1: 471, name: 'Ginza Line', zh: '銀座線' },
   ];
 
-  // ---------- 1. Asakusa ----------
-  b.ground(0, 32);
-  b.decor('stall0', 1); b.decor('stall1', 7.5); b.decor('sakura', 26.5);
-  b.packet(14, 3);
-  b.ledge('torii', 18, 5, 3); b.coins(19, 21, 4); b.packet(20, 7, 'tart'); b.packet(26, 3, 'fishball');
-  b.enemy('pigeon', 23); b.enemy('pigeon', 28); b.crates(30, 1); b.crates(31, 2);
+  // ---------- 1. Asakusa: a pagoda of gates, then belts over the temple pond ----------
+  b.ground(0, 60); b.decor('stall0', 1); b.decor('stall1', 7.5); b.decor('sakura', 23.5);
+  b.packet(14, 3); b.packet(18, 3); b.packet(19, 3, 'fishball'); b.packet(20, 3); b.enemy('pigeon', 24);
+  b.ledge('torii', 29, 15, 3); b.ledge('torii', 32, 9, 7); b.ledge('torii', 34, 5, 11);
+  b.coins(30, 42, 4); b.coins(33, 39, 8); b.coins(35, 37, 12); b.postcard(36, 14.8);
+  b.enemy('basket', 41, 4); b.enemy('pigeon', 38, 8); b.enemy('pigeon', 35); b.enemy('basket', 44);
+  b.decor('stoneLamp', 47); b.decor('sakura', 49); b.packet(53, 3, 'tart'); b.crates(58, 1); b.crates(59, 2); b.crates(60, 2);
+  b.liquid(61, 81, T.WATER);
+  b.belt(63, 68, 1, 1); b.coins(64, 67, 3); b.belt(72, 78, 2, -1); b.packet(74, 6); b.packet(75, 6); b.enemy('kite', 79, 6);
+  b.ground(82, 100); b.checkpoint(83.5); b.brick(85, 89, 3); b.packet(87, 3, 'tea'); b.packet(87, 7); b.decor('subIn', 92); b.enemy('pigeon', 88); b.enemy('trolley', 99);
+  b.liquid(101, 121, T.WATER);
+  b.vehicle('yakata', 101.5, 6, 2, { dx: 4.5, period: 6.5 }); b.coins(104, 109, 5); b.enemy('kite', 114, 5);
+  b.vehicle('sampan', 113.5, 3, 0, { mode: 'sink' }); b.coins(113, 115, 3); b.vehicle('sampan', 118, 3, 0, { mode: 'sink' });
+  b.ground(122, 129); b.decor('sakura', 123); b.packet(125, 3); b.packet(126, 3, 'fishball'); b.enemy('basket', 128);
 
-  b.ground(36, 56); b.decor('stoneLamp', 36.5); b.decor('sakura', 52);
-  b.ledge('torii', 38, 4, 2); b.ledge('torii', 43, 4, 5); b.ledge('torii', 48, 5, 8);
-  b.coins(39, 40, 3); b.coins(44, 45, 6); b.coins(48, 50, 9); b.postcard(52, 9);
-  b.enemy('basket', 46); b.enemy('pigeon', 51); b.crates(56, 1);
+  // ---------- 2. Shibuya: high belts across the traffic, then the train roof ----------
+  b.ground(130, 140); b.checkpoint(131.5, 0, true); b.decor('dog', 133); b.decor('subOut', 135.5); b.enemy('pigeon', 139);
+  b.liquid(141, 186, T.ROAD);
+  b.vehicle('taxi', 141.5, 4, 0, { dx: 3, period: 5 }); b.vehicle('bus', 149.5, 5, 2, { dx: 3, period: 6 });
+  b.belt(159, 166, 4, 1); b.coins(160, 165, 6); b.belt(170, 177, 6, -1); b.coins(171, 176, 8); b.enemy('kite', 180, 10);
+  b.vehicle('bus', 166, 5, 2, { dx: 4, period: 6, phase: 0.3 }); b.vehicle('taxi', 177, 4, 0, { dx: 4.5, period: 5 });
+  b.ledge('sign', 180, 4, 5, 'カラオケ', '#ff5fa8'); b.coins(180, 183, 6); b.ledge('sign', 151, 4, 7, 'ラーメン', '#ffcc3d'); b.coins(151, 154, 8);
+  b.ground(187, 198); b.checkpoint(188.5); b.brick(190, 194, 3); b.packet(192, 3, 'fishball'); b.enemy('basket', 194); b.enemy('pigeon', 197);
+  // Train roof: low bricks come at you, so jump them
+  b.liquid(199, 232, T.ROAD);
+  b.vehicle('train', 199.5, 7, 2, { mode: 'ride', dx: 26, period: 10 });
+  b.brick(210, 210, 2); b.coins(209, 211, 5); b.brick(217, 217, 2); b.brick(217, 217, 3); b.coins(216, 218, 6); b.brick(224, 224, 2); b.coins(223, 225, 5);
+  b.ledge('sign', 212, 3, 6, '喫茶店', '#8fe07a'); b.postcard(213, 10.4);
+  b.ground(233, 239); b.checkpoint(234.5); b.packet(237, 3);
+  b.ground(240, 250, 3); b.belt(241, 249, 2, -1); b.enemy('trolley', 249, 3); b.coins(242, 248, 5); b.packet(246, 6, 'tart');
+  b.ground(254, 264, 6); b.belt(255, 260, 5, 1); b.enemy('basket', 263, 6); b.coins(251, 253, 8);
 
-  b.ledge('sign', 58, 2, 2, '団子', '#ff8fb0');
-  b.ground(61, 78); b.checkpoint(62); b.decor('subIn', 71); b.decor('stoneLamp', 69);
-  b.brick(63, 67, 3); b.packet(65, 3, 'tea'); b.packet(64, 7); b.packet(66, 7);
-  b.enemy('pigeon', 68); b.enemy('trolley', 77);
-
-  // Sumida River: roofed pleasure boats, small boats that sink under you, crows
-  b.liquid(79, 104, T.WATER);
-  b.vehicle('yakata', 79.5, 6, 2, { dx: 4, period: 6.5 }); b.coins(82, 85, 5);
-  b.vehicle('sampan', 91, 3, 0, { mode: 'sink' }); b.coins(91, 93, 3); b.enemy('kite', 95, 5);
-  b.vehicle('yakata', 95.5, 6, 2, { dx: 3.5, period: 6, phase: 0.5 }); b.coins(98, 101, 5);
-  b.ground(105, 118); b.decor('sakura', 105.5);
-  b.packet(108, 3); b.packet(109, 3, 'fishball'); b.packet(110, 3); b.enemy('basket', 111); b.enemy('pigeon', 113);
-  b.crates(115, 1); b.crates(116, 2); b.crates(117, 3); b.crates(118, 3);
-
-  // ---------- 2. Shibuya ----------
-  b.ground(119, 136); b.checkpoint(120.5, 0, true); b.decor('dog', 123); b.decor('subOut', 126);
-  b.brick(131, 134, 3); b.packet(132, 3); b.packet(133, 7, 'tart'); b.enemy('pigeon', 134); b.enemy('basket', 136);
-  // The crossing: ride the traffic or hop between the signs
-  b.liquid(137, 160, T.ROAD);
-  b.vehicle('bus', 137.5, 5, 2, { dx: 4, period: 6 }); b.vehicle('taxi', 147.5, 4, 0, { dx: 2.5, period: 4.5 });
-  b.vehicle('bus', 155.5, 5, 2, { dx: -1.2, period: 4.5, phase: 0.3 });
-  b.ledge('sign', 141, 4, 5, 'カラオケ', '#ff5fa8'); b.ledge('sign', 147, 4, 6, 'ラーメン', '#ffcc3d'); b.ledge('sign', 153, 3, 5, '居酒屋', '#4fd8e8');
-  b.coins(141, 144, 6); b.coins(147, 150, 7); b.coins(153, 155, 6); b.enemy('kite', 158, 7);
-  b.ground(161, 174); b.checkpoint(162.5); b.decor('shop0', 169);
-  b.brick(164, 167, 3); b.packet(165, 3, 'fishball'); b.packet(166, 3); b.enemy('trolley', 171); b.enemy('pigeon', 168);
-  // City train: it leaves when you board, then you jump for coins on the roof
-  b.liquid(175, 200, T.ROAD);
-  b.vehicle('train', 175.5, 7, 2, { mode: 'ride', dx: 18, period: 7 });
-  b.coins(180, 182, 4); b.coins(185, 187, 6); b.coins(190, 192, 4); b.enemy('kite', 197, 4);
-  b.postcard(188, 8); b.ledge('sign', 185, 3, 5, '喫茶店', '#8fe07a');
-  b.ground(201, 213); b.checkpoint(202.5); b.decor('shop1', 205.5);
-  b.enemy('basket', 208); b.enemy('pigeon', 211); b.packet(204, 3); b.crates(212, 2); b.crates(213, 3);
-
-  // ---------- 3. Rooftops below Tokyo Tower ----------
-  b.ground(214, 226); b.checkpoint(215.5, 0, true); b.decor('vent', 219);
-  b.packet(218, 3, 'tart'); b.packet(219, 3); b.enemy('pigeon', 222); b.crates(225, 1); b.crates(226, 2);
-  b.ground(229, 238, 3); b.decor('tank', 234.5, 3); b.enemy('basket', 236, 3); b.packet(231, 6);
-  b.ground(241, 248, 6); b.decor('vent', 245, 6); b.enemy('pigeon', 246, 6); b.coins(242, 246, 7);
-  b.vehicle('gondola', 249.5, 3, 6, { dy: 4.5, period: 5 }); b.coins(250, 251, 13);
-  b.ground(253, 266, 10); b.checkpoint(254.5, 10); b.decor('tank', 263, 10);
-  b.brick(257, 261, 13); b.packet(259, 13, 'fishball'); b.enemy('trolley', 264, 10); b.enemy('pigeon', 260, 10);
-  b.ledge('sign', 268, 3, 11, '焼鳥', '#ff8a4a'); b.ledge('sign', 273, 3, 12, '寿司', '#4fd8e8'); b.coins(268, 270, 12); b.coins(273, 275, 13); b.enemy('kite', 277, 15);
-  b.ground(278, 287, 13); b.decor('vent', 280, 13); b.enemy('basket', 285, 13); b.packet(282, 16, 'tea');
-  b.vehicle('gondola', 288.5, 3, 13, { dx: 5.5, dy: 1, period: 6 }); b.coins(291, 294, 16); b.postcard(293, 17.4); b.enemy('kite', 298, 18);
-  b.ground(298, 307, 14); b.decor('tank', 299, 14); b.enemy('pigeon', 305, 14); b.packet(303, 17, 'fishball');
-  b.ground(310, 333, 14); for (let i = 0; i < 5; i++) b.crates(311 + i, i + 1, 14); b.crates(316, 5, 14);
-  b.decor('tokyoTower', 326.5, 14);
+  // ---------- 3. Tokyo Tower: roofs, then a climb up the shaft ----------
+  b.ground(265, 275, 6); b.checkpoint(266.5, 6, true); b.decor('tank', 271, 6); b.packet(269, 9); b.enemy('pigeon', 273, 6);
+  b.ledge('sign', 277, 3, 7, '焼鳥', '#ff8a4a'); b.coins(277, 279, 8); b.ground(283, 293, 9); b.decor('vent', 285, 9); b.belt(287, 292, 8, -1); b.enemy('trolley', 292, 9); b.packet(289, 12, 'fishball');
+  b.ground(297, 304, 6); b.enemy('basket', 302, 6); b.coins(298, 303, 7);
+  b.ground(305, 332, 1); b.checkpoint(307.5, 1); b.enemy('pigeon', 312, 1); b.enemy('basket', 317, 1); b.packet(311, 4, 'tea'); b.packet(312, 4);
+  b.ledge('sign', 325, 4, 3, '居酒屋', '#ff5fa8'); b.coins(325, 328, 4); b.belt(317, 322, 6, 1); b.coins(318, 321, 8);
+  b.vehicle('gondola', 312.5, 3, 7, { dy: 5.5, period: 5 }); b.coins(313, 314, 14);
+  b.ledge('sign', 317, 3, 12, '寿司', '#4fd8e8'); b.ledge('sign', 323, 3, 12, '天丼', '#8fe07a'); b.ledge('sign', 329, 3, 13, '焼鳥', '#ff8a4a'); b.coins(317, 319, 13); b.coins(323, 325, 13); b.coins(329, 331, 14); b.enemy('kite', 331, 9);
+  b.ground(333, 345, 15); b.checkpoint(334.5, 15); b.decor('tank', 337, 15); b.enemy('basket', 340, 15); b.packet(342, 18, 'fishball');
+  b.vehicle('gondola', 346.5, 3, 15, { dx: 6.5, dy: 1.5, period: 6 }); b.coins(349, 353, 19); b.postcard(351, 20.4); b.enemy('kite', 359, 19);
+  b.ground(357, 368, 12); b.belt(358, 366, 11, -1); b.enemy('trolley', 367, 12); b.coins(359, 365, 14); b.packet(363, 15);
+  b.vehicle('gondola', 369.5, 3, 12, { dy: 3, period: 4.5 }); b.ledge('sign', 374, 3, 15, '寿司', '#ff5fa8'); b.coins(374, 376, 16);
+  b.ground(380, 423, 14); b.checkpoint(381.5, 14); b.decor('vent', 385, 14); b.enemy('pigeon', 390, 14); b.enemy('basket', 393, 14);
+  b.ledge('torii', 396, 5, 17); b.ledge('torii', 402, 5, 20); b.coins(397, 399, 18); b.coins(403, 405, 21);
+  b.decor('tokyoTower', 416.4, 14);
   const top = (G - 14) * TS;
-  b.d.goal = { x: 321 * TS + 6, top: top - 112, base: top, door: 330.2 * TS };
+  b.d.goal = { x: 411 * TS + 6, top: top - 112, base: top, door: 420.1 * TS };
 
-  // ---------- Bonus: Ginza Line, Asakusa to Shibuya ----------
-  for (let x = 338; x < 390; x++) { b.set(x, 12, T.GROUND); b.set(x, 13, T.GROUND); }
-  b.ground(338, 389);
-  for (let y = 12; y < 26; y++) for (const x of [338, 339, 386, 387, 388, 389]) b.set(x, y, T.GROUND);
-  b.decor('bench', 343.5); b.decor('bench', 375); b.decor('escalator', 380);
-  b.vehicle('metro', 347, 7, 2, { mode: 'ride', dx: 20, period: 7 });
-  for (let i = 0; i < 5; i++) { const h = i % 2 ? 5 : 3; b.coins(353 + i * 4, 355 + i * 4, h); if (i !== 3) b.coins(353 + i * 4, 355 + i * 4, h + 1); }
-  b.packet(349, 5, 'fishball'); b.postcard(366, 6.4); b.coins(376, 378, 1);
+  // ---------- Underground: across the tracks on moving trains, belts overhead ----------
+  b.room(430, 471, 13); b.ground(430, 437, 3); b.ground(464, 471, 3);
+  b.decor('bench', 434.8, 3); b.vehicle('metro', 438.5, 7, 2, { dx: 3, period: 5 }); b.vehicle('metro', 454, 7, 2, { dx: 2.5, period: 5, phase: 0.5 });
+  b.belt(442, 447, 5, 1); b.coins(442, 447, 7); b.belt(451, 456, 6, -1); b.coins(451, 456, 8); b.packet(460, 6, 'fishball'); b.postcard(449, 8.6);
+  b.coins(439, 462, 1); b.enemy('trolley', 460); b.enemy('basket', 450); b.decor('escalator', 465, 3);
   b.d.warps = [
-    { x: 71 * TS + 4, w: 40, y: G * TS, toX: 342 * TS, toY: G * TS, auto: false },
-    { x: 381.5 * TS, w: 24, y: G * TS, toX: 127.4 * TS, toY: G * TS, auto: true },
+    { x: 92 * TS + 4, w: 40, y: G * TS, toX: 432 * TS, toY: (G - 3) * TS, auto: false },
+    { x: 467.5 * TS, w: 24, y: (G - 3) * TS, toX: 137 * TS, toY: G * TS, auto: true },
   ];
   return b.d;
 }

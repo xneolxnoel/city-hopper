@@ -107,6 +107,10 @@ export function nyDecor(key: string): HTMLCanvasElement | undefined {
     return canvas(72, 60, (r, g) => { r(0, 0, 72, 60, '#5d5670'); r(3, 3, 66, 16, c); mid(r, name, 36, 5, '#fff'); r(4, 23, 42, 34, '#cfeaf0'); for (let i = 0; i < 6; i++) for (let y = 0; y < 3; y++) r(6 + i * 7, 27 + y * 10, 5, 7, ['#e8695a', '#ffd45a', '#5cb87a', '#4c8ed6'][(i + y * 2) % 4]); r(50, 23, 17, 37, '#a9d8d4'); r(58, 23, 1, 37, '#5d5670'); veil(r, g, 72, 60, '#c9c4e084'); });
   }
   switch (key) {
+    case 'bridge': return canvas(340, 118, (r, g) => { // stone tower and cables of the Brooklyn Bridge, washed pale
+      for (let x = 0; x < 340; x++) { const d = Math.abs(x - 170) / 170, y = 18 + 92 * (1 - (1 - d) ** 2); r(x, y, 1, 2, '#a8acae'); if (x % 9 === 0) r(x, y, 1, 118 - y, '#bfc3c4'); }
+      r(144, 8, 52, 110, '#c4ab9a'); r(141, 4, 58, 5, '#b39a8a'); for (const x of [151, 173]) { r(x, 46, 16, 72, '#b4cbd6'); for (let i = 0; i < 10; i++) r(x + i * 0.8, 46 - i * 1.6, 16 - i * 1.6, 2, '#b4cbd6'); } for (let y = 14; y < 118; y += 8) r(144, y, 7, 1, '#b39a8a'); veil(r, g, 340, 118, '#eef0ea78');
+    });
     case 'maple': return canvas(60, 76, (r, g) => { r(27, 38, 6, 38, '#7a5a58'); r(20, 43, 9, 3, '#7a5a58'); for (const [x, y, d, c] of [[29, 21, 17, '#e88a4a'], [13, 31, 11, '#d9704a'], [46, 30, 12, '#e88a4a'], [24, 15, 11, '#f6b45a'], [44, 24, 7, '#f6b45a'], [12, 27, 6, '#f0a050']] as [number, number, number, string][]) disc(r, x, y, d, c); const q = rng(5); for (let i = 0; i < 40; i++) r(6 + q() * 48, 8 + q() * 32, 2, 1, '#ffd88a'); veil(r, g, 60, 76, '#f4e8da70'); });
     case 'subIn': case 'subOut': return canvas(48, 78, (r, g) => {
       for (const x of [3, 42]) { r(x, 12, 3, 66, '#4f7f68'); disc(r, x + 1, 8, 4, '#8fd8a0'); } r(6, 34, 36, 44, '#4a4d66'); for (let i = 0; i < 6; i++) r(8 + i * 2, 44 + i * 5, 32 - i * 2, 2, '#5d617c'); r(2, 17, 44, 14, '#2a2c3c');

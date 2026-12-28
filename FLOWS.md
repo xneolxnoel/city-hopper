@@ -34,3 +34,9 @@
 - Title lists ↑, W and Space for jump. City choice now includes New York; Next runs Hong Kong, Tokyo, New York, then Hong Kong again.
 - New York: Brooklyn, Times Square, Empire State Building plates, each with its own tune. SUBWAY entrance: Down, ride the silver train, exit comes out in Times Square.
 - Postcard totals follow the city (3 in Hong Kong, 4 in Tokyo and New York).
+
+# Change: different layouts, longer levels, modern music
+- Hong Kong: awnings (red and white) bounce you to the scaffolds; one long harbour crossing; the Peak goes up, down and up. Station is three floors, going down.
+- Tokyo: belts with yellow arrows carry you; low bricks to jump on the train roof; a climb up a shaft before the tower. Station: moving trains as stepping stones, belts overhead; falling onto the tracks is safe.
+- New York: walk over Brooklyn Bridge; street steam lifts you to signs and roofs. Station: train below, walkway above.
+- Time limits: Easy 500, Normal 330, Hard 230. Music is original (src/music.ts), checked by tools/music.ts.

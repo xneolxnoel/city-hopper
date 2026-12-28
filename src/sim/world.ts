@@ -10,7 +10,7 @@ const COYOTE = 7, BUFFER = 8;
 export interface Body { x: number; y: number; px: number; py: number; w: number; h: number; vx: number; vy: number; grounded: boolean; }
 export interface Player extends Body {
   big: boolean; balls: boolean; tea: number; inv: number; face: 1 | -1; coyote: number; buffer: number;
-  jumpHeld: boolean; fast: boolean; ride: number; anim: number; combo: number; throwT: number; skid: boolean;
+  jumpHeld: boolean; fast: boolean; boost: boolean; ride: number; anim: number; combo: number; throwT: number; skid: boolean;
 }
 export interface Enemy extends Body { id: number; kind: EnemyKind; dir: 1 | -1; state: 'idle' | 'walk' | 'closed' | 'roll' | 'squashed' | 'flipped'; t: number; baseY: number; }
 export interface Item extends Body { id: number; kind: ItemKind; rise: number; dir: 1 | -1; dead: boolean; }
@@ -27,7 +27,8 @@ export interface WorldState {
 
 const overlap = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
   a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-const solid = (t: number) => t === T.GROUND || t === T.BRICK || t === T.PACKET || t === T.USED || t === T.CRATE;
+const solid = (t: number) => t === T.GROUND || t === T.BRICK || t === T.PACKET || t === T.USED || t === T.CRATE || t === T.BELT_R || t === T.BELT_L;
+const oneway = (t: number) => t === T.ONEWAY || t === T.BOUNCE;
 
 /** Spends one heart; false when that was the last. */
 const spendHeart = (s: WorldState) => --s.hearts > 0;
@@ -44,7 +45,7 @@ export class World {
     this.s = {
       mode: 'play', modeT: 0, tick: 0, time: diff.time, score: carry?.score ?? 0, coins: carry?.coins ?? 0, hearts: diff.hearts,
       postcards: [...(carry?.postcards ?? [])], extraLives: 0, grid: city.grid.slice(), hits: {},
-      p: { ...body(at.x, at.y - 14, 10, 14), big: false, balls: false, tea: 0, inv: 0, face: 1, coyote: 0, buffer: 0, jumpHeld: false, fast: false, ride: 0, anim: 0, combo: 0, throwT: 0, skid: false },
+      p: { ...body(at.x, at.y - 14, 10, 14), big: false, balls: false, tea: 0, inv: 0, face: 1, coyote: 0, buffer: 0, jumpHeld: false, fast: false, boost: false, ride: 0, anim: 0, combo: 0, throwT: 0, skid: false },
       enemies: city.enemies.map(e => {
         const [w, h] = sizes[e.kind];
         return { ...body(e.x, e.y - h, w, h), id: id++, kind: e.kind, dir: -1 as const, state: 'idle' as const, t: 0, baseY: e.y - h };
@@ -57,6 +58,8 @@ export class World {
     };
   }
 
+  /** Steam blows for 3.4 seconds, then rests for 1.1. */
+  ventOn(i: number) { return (this.s.tick + i * 90) % 270 < 204; }
   usesCheckpoint(i: number) { return this.diff.allCheckpoints || this.city.checkpoints[i].border; }
   tile(cx: number, cy: number) {
     if (cx < 0 || cx >= this.city.cols) return T.GROUND;
@@ -91,7 +94,7 @@ export class World {
       const cy = Math.floor((b.y + b.h) / TS);
       for (let cx = x0; cx <= x1; cx++) {
         const t = this.tile(cx, cy);
-        if (solid(t) || (t === T.ONEWAY && oldBottom <= cy * TS + 0.01)) { b.y = cy * TS - b.h; b.vy = 0; b.grounded = true; return; }
+        if (solid(t) || (oneway(t) && oldBottom <= cy * TS + 0.01)) { b.y = cy * TS - b.h; b.vy = 0; b.grounded = true; return; }
       }
     } else {
       const cy = Math.floor(b.y / TS);
@@ -222,11 +225,14 @@ export class World {
     if (p.grounded) { p.coyote = COYOTE; p.combo = 0; } else p.coyote--;
     p.buffer = jumpEdge ? BUFFER : p.buffer - 1;
     if (p.buffer > 0 && p.coyote > 0) {
-      p.fast = Math.abs(p.vx) > 120; p.vy = p.fast ? -296 : -250; p.jumpHeld = true; p.grounded = false; p.coyote = 0; p.buffer = 0; p.ride = 0;
+      p.fast = Math.abs(p.vx) > 120; p.vy = p.fast ? -296 : -250; p.jumpHeld = true; p.grounded = false; p.coyote = 0; p.buffer = 0; p.ride = 0; p.boost = false;
       this.emit(p.big ? 'jumpbig' : 'jump', p.x + 5, p.y + p.h);
     }
     if (!inp.jump || p.vy >= 0) p.jumpHeld = false;
-    p.vy = Math.min(275, p.vy + (p.jumpHeld ? (p.fast ? 540 : 450) : 1560) * DT);
+    if (p.vy >= 0) p.boost = false;
+    const vent = city.vents.find((v, i) => this.ventOn(i) && p.x + 5 > v.x && p.x + 5 < v.x + v.w && p.y + p.h <= v.y + 1 && p.y + p.h > v.top - 24);
+    if (vent) { p.vy += (-215 * Math.max(-0.4, Math.min(1, (p.y + p.h - vent.top) / 20)) - p.vy) * 0.16; p.jumpHeld = false; p.boost = false; }
+    else p.vy = Math.min(275, p.vy + (p.boost ? 540 : p.jumpHeld ? (p.fast ? 540 : 450) : 1560) * DT);
 
     if (this.moveX(p, p.vx * DT)) p.vx = 0;
     if (p.x < 0) { p.x = 0; p.vx = 0; }
@@ -237,6 +243,11 @@ export class World {
       if (p.x + p.w > f.x + 1 && p.x < f.x + f.w - 1 && oldBottom <= Math.max(f.py, f.y) + 3 && p.y + p.h >= f.y) {
         p.y = f.y - p.h; p.vy = 0; p.grounded = true; p.ride = f.id; break;
       }
+    }
+    if (p.grounded && !p.ride) {
+      const cy = Math.floor((p.y + p.h) / TS), under = [p.x, p.x + p.w - 0.001].map(x => this.tile(Math.floor(x / TS), cy)), t = this.tile(Math.floor((p.x + p.w / 2) / TS), cy);
+      if (under.includes(T.BOUNCE)) { p.vy = -370; p.boost = true; p.grounded = false; p.coyote = 0; this.emit('spring', p.x + 5, p.y + p.h); }
+      else if (t === T.BELT_R || t === T.BELT_L) this.moveX(p, (t === T.BELT_R ? 52 : -52) * DT);
     }
     if (p.grounded && wasAir && fall > 200) this.emit('land', p.x + 5, p.y + p.h);
     p.anim = p.grounded ? p.anim + Math.abs(p.vx) * DT : p.anim;
@@ -288,7 +299,7 @@ export class World {
         e.vy = Math.min(270, e.vy + 900 * DT); this.moveY(e, e.vy * DT);
         if (e.grounded && e.state === 'walk' && e.kind !== 'trolley') {
           const ax = Math.floor((e.dir > 0 ? e.x + e.w : e.x) / TS), t = this.tile(ax, Math.floor((e.y + e.h + 2) / TS));
-          if (!solid(t) && t !== T.ONEWAY) e.dir = -e.dir as 1 | -1;
+          if (!solid(t) && !oneway(t)) e.dir = -e.dir as 1 | -1;
         }
         if (e.state === 'closed' && e.t > 6) { e.state = 'walk'; e.t = 0; }
         if (e.state === 'roll') for (const o of s.enemies) if (o !== e && o.state !== 'squashed' && o.state !== 'flipped' && o.state !== 'idle' && overlap(e, o)) this.flip(o, 200);
