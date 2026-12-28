@@ -14,7 +14,7 @@ export function hongKong() {
   b.ground(0, 34);
   b.decor('shop0', 1); b.decor('shop1', 9); b.decor('lamp', 7.5);
   b.packet(16, 3);
-  b.brick(20, 24, 3); b.packet(21, 3, 'tart'); b.packet(23, 3); b.packet(22, 7);
+  b.brick(20, 24, 3); b.packet(21, 3, 'tart'); b.packet(23, 3, 'fishball'); b.packet(22, 7);
   b.enemy('pigeon', 23); b.crates(29, 2); b.enemy('pigeon', 32); b.enemy('pigeon', 33.5);
 
   b.ground(38, 58);

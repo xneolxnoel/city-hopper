@@ -16,7 +16,7 @@ export function tokyo() {
   b.ground(0, 32);
   b.decor('stall0', 1); b.decor('stall1', 7.5); b.decor('sakura', 26.5);
   b.packet(14, 3);
-  b.ledge('torii', 18, 5, 3); b.coins(19, 21, 4); b.packet(20, 7, 'tart');
+  b.ledge('torii', 18, 5, 3); b.coins(19, 21, 4); b.packet(20, 7, 'tart'); b.packet(26, 3, 'fishball');
   b.enemy('pigeon', 23); b.enemy('pigeon', 28); b.crates(30, 1); b.crates(31, 2);
 
   b.ground(36, 56); b.decor('stoneLamp', 36.5); b.decor('sakura', 52);

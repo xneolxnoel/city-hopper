@@ -13,7 +13,7 @@ const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as 
 const show = (id: string, on: boolean) => { $(id).hidden = !on; };
 const sound = new Sound();
 let state: 'title' | 'play' | 'pause' | 'over' | 'clear' = 'title';
-let level: Level = 'normal', hearts = -1, placeT = 0;
+let level: Level = 'normal', hearts = -1, placeT = 0, armed = false, tipUntil = 0;
 let city = CITIES[0];
 const best: Record<string, number> = {}, slot = () => `${city.id}/${level}`;
 
@@ -37,7 +37,11 @@ const scene = new GameScene({
     if (s.hearts !== hearts) { hearts = s.hearts; const c = $<HTMLCanvasElement>('h-hearts'), n = scene.diff.hearts; c.width = n * 10 - 1; const g = c.getContext('2d')!; [54, 127, 127, 127, 62, 28, 8].forEach((bits, y) => { for (let i = 0; i < n; i++) for (let x = 0; x < 7; x++) if (bits >> x & 1) { g.fillStyle = i < hearts ? '#ff4a4f' : '#1b1a2e99'; g.fillRect(i * 10 + 1 + x, y, 1, 1); } }); c.setAttribute('aria-label', `${Math.max(0, hearts)} hearts`); }
     $('h-time').classList.toggle('low', s.time < 60);
     const w = scene.world, d = w.city.warps[0], near = s.mode === 'play' && s.p.grounded && s.p.x + 5 > d.x && s.p.x + 5 < d.x + d.w && Math.abs(s.p.y + s.p.h - d.y) < 2;
-    set('hint', 'Press Down to enter the station'); show('hint', near && state === 'play');
+    // After eating a skewer, say how to throw until the first throw (10 seconds at most).
+    if (s.p.balls !== armed) { armed = s.p.balls; tipUntil = armed ? s.tick + 600 : 0; }
+    if (s.p.throwT > 0) tipUntil = 0;
+    const tip = s.mode === 'play' && s.tick < tipUntil;
+    set('hint', near ? (coarse ? 'Tap Down to enter the station' : 'Press Down or S to enter the station') : coarse ? 'Tap Run to throw' : 'Press Shift to throw'); show('hint', (near || tip) && state === 'play');
   },
   popup(t, x, y) { const e = document.createElement('span'); e.textContent = t; e.style.left = `${x * 100}%`; e.style.top = `${Math.max(0.16, y) * 100}%`; e.addEventListener('animationend', () => e.remove()); $('pops').append(e); },
   zone(z) { if (state !== 'play') return; const p = $('place'); lettering(p.querySelector('canvas')!, z.zh, 2); p.querySelector('span')!.textContent = z.name; p.classList.add('on'); clearTimeout(placeT); placeT = window.setTimeout(() => p.classList.remove('on'), 2200); },
@@ -55,7 +59,7 @@ function go(s: typeof state) {
   state = s; for (const id of ['title', 'pause', 'over', 'clear']) show(id, id === s); show('hud', s !== 'title'); show('b-pause', s === 'play');
   show('pad', coarse && s === 'play' || coarse && matchMedia('(orientation: portrait)').matches); document.body.classList.toggle('padded', coarse); if (s !== 'play') { clearInput(); if (s !== 'pause') $('place').classList.remove('on'); show('hint', false); }
 }
-const start = () => { sound.unlock(); sound.fx('ui'); sound.stop(); sound.song = ''; hearts = -1; level = document.querySelector<HTMLInputElement>('#levels input:checked')!.value as Level; scene.diff = LEVELS[level]; go('play'); scene.start(); (document.activeElement as HTMLElement)?.blur(); };
+const start = () => { sound.unlock(); sound.fx('ui'); sound.stop(); sound.song = ''; hearts = -1; armed = false; tipUntil = 0; level = document.querySelector<HTMLInputElement>('#levels input:checked')!.value as Level; scene.diff = LEVELS[level]; go('play'); scene.start(); (document.activeElement as HTMLElement)?.blur(); };
 const pause = () => { if (state !== 'play') return; scene.running = false; sound.stop(); const tn = TUNES[sound.song]; $('tune').textContent = tn ? `Music: ${tn.title}, ${tn.english}` : ''; go('pause'); $('resume').focus(); };
 const resume = () => { if (state !== 'pause') return; go('play'); scene.running = true; if (scene.world.s.mode === 'play') sound.resume(); };
 const mute = () => { sound.setMuted(!sound.muted); $('b-mute').textContent = sound.muted ? 'Sound off' : 'Sound on'; $('b-mute').setAttribute('aria-pressed', String(sound.muted)); };

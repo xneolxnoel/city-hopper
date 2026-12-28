@@ -24,3 +24,6 @@
 - Title has Hong Kong (default) and Tokyo; choosing one swaps the name plate and background straight away. Start plays the chosen city.
 - Tokyo: Asakusa, Shibuya, Tokyo Tower plates; each has its own tune. 地下鉄 entrance: Down, ride the yellow train, exit comes out at Shibuya.
 - Clear screen: Next goes to the other city, Play again repeats, Menu returns to the title. Best scores are kept per city and level.
+# Change: throw message and WASD
+- Eating a skewer shows "Press Shift to throw" (touch: "Tap Run to throw") until the first throw, 10 seconds at most. First skewer: Hong Kong third block of the first brick row; Tokyo block just after the first gate.
+- Title lists arrows and WASD; A and D move, W jumps, S enters the station.
