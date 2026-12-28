@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23d92b35%27 d=%27M1 1h14v14H1z%27/%3E%3Cpath fill=%27%23ffd45a%27 d=%27M5 5h6v7H5z%27/%3E%3C/svg%3E"><title>City Hopper</title><meta name="description" content="A side-scrolling platform game through the world's great cities: Hong Kong, Tokyo, New York, London, Beijing and Paris."><meta name="theme-color" content="#1b1a2e">  <script type="module" crossorigin src="./assets/index-DYATSR2v.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BqxNfufe.css">
+</head>
+<body><main id="app">
+  <div id="wrap"><div id="stage">
+    <div id="game" role="img" aria-label="City Hopper game view"></div>
+    <div id="hud" hidden>
+      <div><b>Score</b><span id="h-score">000000</span></div>
+      <div><b>Coins</b><span id="h-coins">0</span></div>
+      <div><b>Cards</b><span id="h-cards">0/3</span></div>
+      <div><b>Hearts</b><canvas id="h-hearts" width="29" height="8" role="img" aria-label="3 hearts"></canvas></div>
+      <div><b>Lives</b><span id="h-lives">3</span></div>
+      <div><b>Time</b><span id="h-time">260</span></div>
+    </div>
+    <div id="pops" aria-hidden="true"></div>
+    <div id="place" aria-live="polite"><canvas></canvas><span></span></div>
+    <div id="hint" hidden></div>
+    <section id="title" class="screen">
+      <h1 class="plate"><canvas id="t-zh" aria-hidden="true"></canvas><span>City Hopper</span></h1>
+      <fieldset id="cities" class="pick"><legend>City</legend></fieldset>
+      <fieldset id="levels" class="pick"><legend>Difficulty</legend>
+        <label><input type="radio" name="level" value="easy"><span>Easy<small>5 hearts, 10 lives</small></span></label>
+        <label><input type="radio" name="level" value="normal" checked><span>Normal<small>3 hearts, 3 lives</small></span></label>
+        <label><input type="radio" name="level" value="hard"><span>Hard<small>1 heart, 3 lives</small></span></label>
+      </fieldset>
+      <button id="play" class="btn">Start</button>
+      <p class="keys desk"><span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move</span> <span><kbd>↑</kbd><kbd>W</kbd> or <kbd>Space</kbd> jump</span> <span><kbd>Shift</kbd> run, throw</span> <span><kbd>↓</kbd> or <kbd>S</kbd> enter station</span></p>
+      <p class="keys touch">Hold Run for longer jumps. Press Down at the station entrance.</p>
+    </section>
+    <section id="pause" class="screen dim" hidden><div class="panel"><h2>Paused</h2><p id="tune"></p><button id="resume" class="btn">Resume</button><button id="quit" class="btn alt">Quit to title</button></div></section>
+    <section id="over" class="screen dim" hidden><div class="panel"><h2>Game over</h2><p id="o-text"></p><button id="retry" class="btn">Try again</button><button class="btn alt home">Menu</button></div></section>
+    <section id="clear" class="screen dim" hidden><div class="panel card"><div class="stamp"><canvas id="c-zh" aria-hidden="true"></canvas><span id="c-name"></span></div><div><h2>City stamped</h2><dl id="c-stats"></dl><div class="row"><button id="next" class="btn"></button><button id="again" class="btn alt">Play again</button><button class="btn alt home">Menu</button></div></div></div></section>
+    <pre id="fps" hidden></pre>
+  </div>
+    <nav id="tools"><button id="b-pause" aria-label="Pause" title="Pause (P)" hidden>Pause</button><button id="b-mute" aria-pressed="false" title="Sound (M)">Sound on</button></nav>
+  </div>
+  <div id="pad" hidden><div><button data-k="left" aria-label="Move left">Left</button><button data-k="down" aria-label="Down, enter station">Down</button><button data-k="right" aria-label="Move right">Right</button></div><div><button data-k="run" aria-label="Run and throw">Run</button><button data-k="jump" class="big" aria-label="Jump">Jump</button></div></div>
+</main></body></html>
