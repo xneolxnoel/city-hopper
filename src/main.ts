@@ -11,7 +11,7 @@ const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as 
 const show = (id: string, on: boolean) => { $(id).hidden = !on; };
 const sound = new Sound();
 let state: 'title' | 'play' | 'pause' | 'over' | 'clear' = 'title';
-let best = 0, placeT = 0;
+let best = 0, hearts = -1, placeT = 0;
 
 function lettering(c: HTMLCanvasElement, text: string, scale: number, color = '#111') {
   c.width = ([...text].length * 13 - 1) * scale; c.height = 12 * scale; const g = c.getContext('2d')!;
@@ -23,6 +23,7 @@ const set = (id: string, v: string) => { const e = $(id); if (e.textContent !== 
 const scene = new GameScene({
   hud(s, lives) {
     set('h-score', String(s.score).padStart(6, '0')); set('h-coins', String(s.coins)); set('h-cards', `${s.postcards.length}/3`); set('h-lives', String(lives)); set('h-time', String(Math.ceil(s.time)));
+    if (s.hearts !== hearts) { hearts = s.hearts; const c = $<HTMLCanvasElement>('h-hearts'), g = c.getContext('2d')!; g.clearRect(0, 0, 29, 8); [54, 127, 127, 127, 62, 28, 8].forEach((bits, y) => { for (let i = 0; i < 3; i++) for (let x = 0; x < 7; x++) if (bits >> x & 1) { g.fillStyle = i < hearts ? '#ff4a4f' : '#1b1a2e99'; g.fillRect(i * 10 + 1 + x, y, 1, 1); } }); c.setAttribute('aria-label', `${Math.max(0, hearts)} hearts`); }
     $('h-time').classList.toggle('low', s.time < 60);
     const w = scene.world, d = w.city.warps[0], near = s.mode === 'play' && s.p.grounded && s.p.x + 5 > d.x && s.p.x + 5 < d.x + d.w && Math.abs(s.p.y + s.p.h - d.y) < 2;
     set('hint', 'Press Down to enter the station'); show('hint', near && state === 'play');

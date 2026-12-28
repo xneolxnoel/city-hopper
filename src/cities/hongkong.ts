@@ -12,19 +12,19 @@ export function hongKong() {
 
   // ---------- 1. Mong Kok ----------
   b.ground(0, 34);
-  b.decor('shop0', 1); b.decor('shop1', 9); b.decor('lamp', 7.5); b.decor('shop2', 18); b.decor('shop3', 27); b.decor('lamp', 26);
+  b.decor('shop0', 1); b.decor('shop1', 9); b.decor('lamp', 7.5);
   b.packet(16, 3);
   b.brick(20, 24, 3); b.packet(21, 3, 'tart'); b.packet(23, 3); b.packet(22, 7);
   b.enemy('pigeon', 23); b.crates(29, 2); b.enemy('pigeon', 32); b.enemy('pigeon', 33.5);
 
   b.ground(38, 58);
-  b.decor('shop1', 38); b.decor('shop0', 50);
+  b.decor('shop3', 48.6);
   b.ledge('bamboo', 40, 6, 3); b.ledge('bamboo', 44, 7, 7); b.coins(41, 44, 4); b.coins(46, 48, 8); b.postcard(50, 8);
   b.enemy('basket', 47); b.enemy('pigeon', 51); b.crates(55, 1); b.crates(56, 2);
 
   b.ledge('sign', 60, 2, 2, '大押', '#ff4d5e');
   b.ground(63, 78);
-  b.decor('shop2', 63); b.decor('metroIn', 72); b.decor('lamp', 70.5);
+  b.checkpoint(64); b.decor('metroIn', 72); b.decor('lamp', 70.5);
   b.brick(65, 69, 3); b.packet(67, 3, 'tea'); b.packet(66, 7); b.packet(68, 7);
   b.enemy('pigeon', 69); b.enemy('trolley', 78);
 
@@ -34,7 +34,7 @@ export function hongKong() {
   b.coins(83, 85, 6); b.coins(88, 90, 6);
 
   b.ground(96, 112);
-  b.decor('metroOut', 97); b.decor('shop3', 102);
+  b.decor('metroOut', 97);
   b.brick(101, 105, 3); b.packet(103, 3, 'fishball'); b.enemy('basket', 104); b.enemy('pigeon', 107);
   b.crates(108, 1); b.crates(109, 2); b.crates(110, 3); b.crates(111, 4); b.crates(112, 4);
 
@@ -45,7 +45,7 @@ export function hongKong() {
   b.vehicle('junk', 135, 4, 0, { dy: 2, period: 4 }); b.coins(136, 137, 5);
   b.ledge('buoy', 141, 2, 0); b.enemy('kite', 143, 5);
   b.vehicle('ferry', 145, 6, 1, { dx: 4, period: 7, phase: 0.4 }); b.coins(148, 151, 4); b.enemy('kite', 156, 4);
-  b.ground(156, 166); b.decor('bollard', 157); b.decor('bollard', 165);
+  b.ground(156, 166); b.checkpoint(158); b.decor('bollard', 165);
   b.brick(159, 163, 3); b.packet(161, 3, 'tart'); b.packet(160, 7); b.packet(162, 7); b.enemy('basket', 163); b.enemy('pigeon', 165);
   b.liquid(167, 189, T.WATER);
   b.vehicle('sampan', 168.5, 3, 0, { mode: 'sink' }); b.vehicle('sampan', 173.5, 3, 0, { mode: 'sink' });
@@ -60,7 +60,7 @@ export function hongKong() {
   b.ground(222, 229, 2); b.ground(230, 238, 4); b.decor('tree', 224, 2); b.decor('tree', 235, 4);
   b.brick(214, 217, 3); b.packet(216, 3, 'tart'); b.enemy('basket', 220); b.enemy('pigeon', 228, 2); b.enemy('basket', 236, 4); b.packet(233, 7);
   b.coins(240, 241, 6);
-  b.ground(243, 256, 4); b.decor('terminus', 245, 4); b.enemy('pigeon', 248, 4);
+  b.ground(243, 256, 4); b.checkpoint(243.8, 4); b.decor('terminus', 245.2, 4); b.enemy('pigeon', 248, 4);
   // Hillside: walk it, or ride the tram above it.
   for (let i = 0; i < 11; i++) b.ground(257 + i * 3, 259 + i * 3, 5 + i);
   b.vehicle('peaktram', 252, 5, 6, { mode: 'ride', dx: 33, dy: 11, period: 9 });

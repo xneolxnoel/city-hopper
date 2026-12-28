@@ -77,7 +77,7 @@ export function item(kind: string, frame = 0) {
 export function block(kind: 'brick' | 'packet' | 'packet2' | 'used' | 'shard') {
   if (kind === 'shard') return canvas(6, 6, r => { r(0, 0, 6, 6, '#8f3d38'); r(0, 0, 5, 5, '#d8705c'); });
   return canvas(16, 16, r => {
-    if (kind === 'brick') { r(0, 0, 16, 16, '#7c3236'); for (let y = 0; y < 4; y++) for (let x = -1; x < 2; x++) { const o = y % 2 ? 4 : 0; r(x * 8 + o, y * 4, 7, 3, '#cf6a57'); r(x * 8 + o, y * 4, 7, 1, '#e88f76'); } }
+    if (kind === 'brick') { r(0, 0, 16, 16, '#7c3236'); for (let y = 0; y < 4; y++) for (let x = -1; x < 2; x++) { const o = y % 2 ? 4 : 0; r(x * 8 + o, y * 4, 7, 3, '#cf6a57'); r(x * 8 + o, y * 4, 7, 1, '#e88f76'); } r(0, 0, 16, 2, '#ffe2b0'); }
     else if (kind === 'used') { r(0, 0, 16, 16, INK); r(1, 1, 14, 14, '#8a7a78'); r(1, 1, 14, 1, '#a89a96'); r(3, 3, 1, 1, INK); r(12, 3, 1, 1, INK); r(3, 12, 1, 1, INK); r(12, 12, 1, 1, INK); }
     else { r(0, 0, 16, 16, '#6e0f1c'); r(1, 1, 14, 14, kind === 'packet2' ? '#f0484a' : '#d92b35'); r(1, 1, 14, 1, '#ff8a7a'); for (let i = 0; i < 4; i++) { r(3 + i, 1 + i, 1, 1, '#ffd45a'); r(12 - i, 1 + i, 1, 1, '#ffd45a'); } r(5, 6, 6, 6, '#ffd45a'); r(6, 5, 4, 8, '#ffd45a'); r(7, 8, 2, 2, '#b3202b'); r(7, 13, 2, 1, '#ffd45a'); }
   });
@@ -106,7 +106,7 @@ export function tileset() {
         if (th === 'peak') { r(x, 3, 16, 2, b); for (let i = 0; i < 5; i++) r(x + ((i * 3 + v) % 16), 5, 2, 1 + ((i + v) % 3), b); r(x + v * 3, 0, 2, 1, '#b6f07e'); }
       }
     });
-    let x = TILE.crate * 16; r(x, 0, 16, 16, '#6b431f'); r(x + 1, 1, 14, 14, '#c98d4a'); r(x + 1, 1, 14, 2, '#e5b06a'); r(x + 1, 13, 14, 2, '#a66f35'); for (let i = 0; i < 10; i++) r(x + 3 + i, 12 - i, 2, 1, '#8b5a2a'); r(x + 1, 3, 2, 10, '#d99d57'); r(x + 13, 3, 2, 10, '#a66f35');
+    let x = TILE.crate * 16; r(x, 0, 16, 16, '#6b431f'); r(x + 1, 1, 14, 14, '#c98d4a'); r(x, 0, 16, 2, '#ffe2b0'); r(x, 15, 16, 1, INK); r(x, 2, 1, 14, INK); r(x + 15, 2, 1, 14, INK); r(x + 1, 13, 14, 2, '#a66f35'); for (let i = 0; i < 10; i++) r(x + 3 + i, 12 - i, 2, 1, '#8b5a2a'); r(x + 1, 3, 2, 10, '#d99d57'); r(x + 13, 3, 2, 10, '#a66f35');
     for (let k = 0; k < 2; k++) { x = (TILE.water0 + k) * 16; r(x, 8, 16, 8, '#1f6f94'); r(x, 7, 16, 1, '#8fe3e6'); r(x + (k ? 8 : 0), 6, 7, 1, '#d8fbf4'); r(x + (k ? 2 : 9), 11, 5, 1, '#4fb2c4'); r(x + (k ? 9 : 3), 14, 4, 1, '#3a90ab'); }
     x = TILE.deep * 16; r(x, 0, 16, 16, '#1a5b80'); r(x + 2, 4, 5, 1, '#2f7f9f'); r(x + 9, 11, 5, 1, '#2f7f9f');
     x = TILE.road * 16; r(x, 9, 16, 7, '#3a3b4c'); r(x, 9, 16, 1, '#6a6c80');
@@ -121,9 +121,8 @@ export function visual(v: Visual) {
     const n = [...v.text!].length; zh(r, v.text!, Math.round((w + 4 - n * 13 + 1) / 2), 7, v.color!);
   }, INK);
   if (v.kind === 'bamboo') return canvas(w + 4, 70, r => {
-    for (let x = 4; x < w; x += 22) { r(x, 0, 2, 70, '#b98f3e'); for (let y = 8; y < 70; y += 13) r(x, y, 2, 1, '#7c5a22'); }
-    r(0, 34, w + 4, 2, '#c9a04c');
-    r(0, 0, w + 4, 5, '#dcb65c'); r(0, 0, w + 4, 1, '#f6dc92'); r(0, 4, w + 4, 1, '#8a6528'); for (let x = 6; x < w; x += 12) r(x, 0, 2, 5, '#3f8f5a');
+    for (let x = 4; x < w; x += 22) { r(x, 8, 2, 62, '#c9ab70'); for (let y = 14; y < 70; y += 13) r(x, y, 2, 1, '#a08653'); }
+    r(0, 0, w + 4, 8, INK); r(1, 0, w + 2, 2, '#fff0b8'); r(1, 2, w + 2, 4, '#e0a93a'); for (let x = 6; x < w; x += 12) r(x, 0, 2, 6, '#2f7d4a');
   });
   return canvas(w + 2, 24, r => { r(1, 0, w, 5, '#e8553f'); r(1, 0, w, 1, '#ffa48c'); r(3, 5, w - 4, 13, '#f3efe2'); r(3, 9, w - 4, 4, '#e8553f'); r(6, 18, w - 10, 4, '#566'); }, INK);
 }
@@ -156,12 +155,13 @@ export function vehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: nu
 export function decor(key: string): HTMLCanvasElement {
   if (key.startsWith('shop')) {
     const k = +key[4], names = ['茶餐廳', '藥房', '金行', '燒味'], cs = ['#2f8f7a', '#d9574a', '#c23a46', '#d58a2e'], sg = ['#f7f1dc', '#1f7a4c', '#ffd45a', '#c3392f'], tx = ['#c3392f', '#ffffff', '#a01c28', '#ffe9a6'];
-    return canvas(100, 62, r => {
+    return canvas(100, 62, (r, g) => {
       r(0, 16, 100, 46, '#6c5a63'); r(0, 0, 100, 17, '#3d3344'); r(2, 1, 96, 15, sg[k]); zh(r, names[k], 50 - [...names[k]].length * 7, 3, tx[k]);
       r(4, 28, 92, 34, '#ffdf9a'); r(4, 28, 92, 3, '#fff3cf'); r(4, 54, 58, 8, '#8d6b58');
       for (let i = 0; i < 7; i++) { const x = 8 + i * 8; if (k === 0) { r(x, 46, 6, 8, i % 2 ? '#e8a13c' : '#fff6e2'); r(x, 38, 5, 4, '#c97b3a'); } if (k === 1) for (let y = 34; y < 52; y += 6) r(x, y, 5, 5, ['#4c8ed6', '#e8695a', '#5cb87a', '#f3efe2'][(i + y) % 4]); if (k === 2) { r(x, 40, 4, 12, '#f0b429'); r(x + 1, 36, 2, 4, '#f6d264'); } if (k === 3) { r(x + 2, 33, 1, 4, '#555'); r(x, 37, 5, 11, '#a8401f'); r(x + 1, 38, 1, 8, '#d9743c'); } }
       r(68, 32, 24, 30, '#54434e'); r(70, 34, 20, 28, '#a9d8d4'); r(79, 34, 2, 28, '#54434e');
       for (let i = 0; i < 13; i++) { r(-2 + i * 8, 17, 8, 9, i % 2 ? '#f7f1e0' : cs[k]); r(-1 + i * 8, 26, 6, 2, i % 2 ? '#d8cfb8' : cs[k]); }
+      g.globalCompositeOperation = 'source-atop'; r(0, 0, 100, 62, '#f3dcc478');
     });
   }
   switch (key) {

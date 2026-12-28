@@ -9,6 +9,7 @@ html,body{height:100%;background:var(--ink);color:var(--cream);font:500 16px/1.4
 canvas{image-rendering:pixelated}
 #hud{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;padding:clamp(6px,1.6cqw,18px) clamp(8px,2.4cqw,28px);pointer-events:none;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
 #hud div{display:grid;font-size:clamp(12px,2.1cqw,22px);line-height:1.15}#hud b{font-weight:500;font-size:clamp(12px,1.6cqw,17px);color:var(--gold)}#hud span{font-weight:600;font-variant-numeric:tabular-nums}
+#h-hearts{height:clamp(12px,2cqw,22px);margin-top:2px}
 #h-time.low{color:#ff9a86}
 #pops span{position:absolute;font-weight:600;font-size:clamp(12px,1.9cqw,20px);transform:translate(-50%,-50%);text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink);animation:pop .8s linear forwards;pointer-events:none}
 @keyframes pop{to{translate:0 -5cqw;opacity:0}}

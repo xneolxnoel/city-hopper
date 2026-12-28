@@ -18,7 +18,7 @@ function clouds(c: string, c2: string) {
 }
 /** Hong Kong Island: recognisable towers in front of the Peak ridge. */
 function island(p: { hill: string; far: string; a: string; b: string; lit: string; edge: string; water?: string[] }, base: number, hh: number) {
-  return canvas(W, hh, r => {
+  return canvas(W, hh, (r, g) => {
     const q = rng(4);
     for (let x = 0; x < W; x++) { const h = 62 + Math.sin(x / 127.4) * 22 + Math.sin(x / 42.4) * 7 + Math.sin(x / 25.5) * 3; r(x, base - h, 1, h, p.hill); }
     for (let x = 0; x < W; x += 13) { const h = 26 + q() * 40; r(x, base - h, 11, h, p.far); }
@@ -41,6 +41,8 @@ function island(p: { hill: string; far: string; a: string; b: string; lit: strin
       x = o + 316; // ribbed bank headquarters
       tower(x, 30, 66, p.b); for (let y = 0; y < 3; y++) { for (let i = 0; i < 15; i++) { r(x + i, base - 60 + y * 20 + i / 2, 1, 1, '#d2343c'); r(x + 29 - i, base - 60 + y * 20 + i / 2, 1, 1, '#d2343c'); } }
     }
+    // Veil the skyline so it stays behind the playable platforms
+    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.34; r(0, 0, W, base, p.hill); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     if (p.water) {
       const wh = hh - base; p.water.forEach((c, i) => r(0, base + (i * wh) / p.water!.length, W, wh / p.water!.length + 1, c));
       for (let i = 0; i < 260; i++) r(q() * W, base + 2 + q() * (wh - 4), 4 + q() * 14, 1, q() > 0.6 ? p.lit : p.edge);
@@ -62,7 +64,7 @@ function tenements() {
       const col = cols[i % cols.length], sx = x + w - 17, sy = y + 26 + q() * 22; r(sx - 2, sy - 2, 18, 34, '#2a2036'); r(sx - 1, sy - 1, 16, 32, col); r(sx, sy, 14, 30, '#2a2036'); zh(r, names[i % names.length], sx + 1, sy + 2, col, true);
       x += w; i++;
     }
-    g.globalCompositeOperation = 'source-atop'; r(0, 0, W, 210, '#f3c9a066'); // evening haze keeps the street in front readable
+    g.globalCompositeOperation = 'source-atop'; r(0, 0, W, 210, '#f6dcc0a8'); // evening haze keeps the street in front readable
   });
 }
 export function backdrop(t: ZoneTheme): Layer[] {

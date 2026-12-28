@@ -15,7 +15,7 @@ export class GameScene extends Phaser.Scene {
   input2: Input = { left: false, right: false, down: false, jump: false, run: false };
   private city!: CityDef; private acc = 0; private map!: Phaser.Tilemaps.TilemapLayer;
   private bgs = new Map<string, { zone: Zone; parts: { o: Phaser.GameObjects.TileSprite; speed: number; y: number; drift: number }[] }>();
-  private cells = new Map<string, Img>(); private ents = new Map<number, Img>(); private lanterns: Img[] = []; private flagImg!: Img; private hero!: Img;
+  private cells = new Map<string, Img>(); private halos = new Map<string, Phaser.GameObjects.Rectangle>(); private ents = new Map<number, Img>(); private lanterns: Img[] = []; private flagImg!: Img; private hero!: Img;
   private bits: { o: Img; vx: number; vy: number; t: number; g: number }[] = []; private water: { x: number; y: number }[] = [];
   private zone?: Zone; private camX = 0; private camY = 0; private snap = true; private worldObjs: Phaser.GameObjects.GameObject[] = [];
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,7 +41,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   newWorld(carry?: ConstructorParameters<typeof World>[1]) {
-    this.worldObjs.forEach(o => o.destroy()); this.worldObjs = []; this.cells.clear(); this.ents.clear(); this.lanterns = []; this.bits = []; this.water = [];
+    this.worldObjs.forEach(o => o.destroy()); this.worldObjs = []; this.cells.clear(); this.halos.clear(); this.ents.clear(); this.lanterns = []; this.bits = []; this.water = [];
     const c = this.city; this.world = new World(c, carry); this.snap = true; this.acc = 0; this.zone = undefined;
     const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => { this.worldObjs.push(o); return o; };
     for (const d of c.decor) { const k = this.tex('d-' + d.key, () => S.decor(d.key)); keep(this.add.image(d.x, d.y, k).setOrigin(0, 1).setDepth(-20)); }
@@ -52,7 +52,8 @@ export class GameScene extends Phaser.Scene {
       else if (t === T.CRATE) this.map.putTileAt(S.TILE.crate, x, y);
       else if (t === T.WATER) { this.map.putTileAt(y === G ? S.TILE.water0 : S.TILE.deep, x, y); if (y === G) this.water.push({ x, y }); }
       else if (t === T.ROAD) this.map.putTileAt(y === G ? S.TILE.road : S.TILE.road2, x, y);
-      else if (t === T.BRICK || t === T.PACKET || t === T.COIN) this.cells.set(`${x},${y}`, keep(this.add.image(x * 16 + 8, y * 16 + 8, t === T.BRICK ? 'brick' : t === T.PACKET ? 'packet' : 'coin-0').setDepth(2)));
+      if (t === T.BRICK || t === T.PACKET || t === T.CRATE) this.halos.set(`${x},${y}`, keep(this.add.rectangle(x * 16 + 8, y * 16 + 8, 20, 20, 0x1b1a2e).setDepth(-1)));
+      if (t === T.BRICK || t === T.PACKET || t === T.COIN) this.cells.set(`${x},${y}`, keep(this.add.image(x * 16 + 8, y * 16 + 8, t === T.BRICK ? 'brick' : t === T.PACKET ? 'packet' : 'coin-0').setDepth(2)));
     }
     c.visuals.forEach((v, i) => keep(this.add.image(v.col * 16 - (v.kind === 'buoy' ? 1 : 2), v.row * 16, this.tex('v' + i, () => S.visual(v))).setOrigin(0, 0).setDepth(v.kind === 'bamboo' ? -5 : 1)));
     c.checkpoints.forEach((p, i) => this.lanterns.push(keep(this.add.image(p.x, p.y, i <= this.world.s.checkpoint ? 'lantern1' : 'lantern0').setOrigin(0.5, 1).setDepth(-4))));
@@ -88,7 +89,7 @@ export class GameScene extends Phaser.Scene {
     const q = this.sound2;
     if (e.t === 'score') { const v = this.cameras.main.scrollX; this.hooks.popup(String(e.v), (e.x - v) / VIEW_W, (e.y - this.cameras.main.scrollY) / VIEW_H); return; }
     q.fx(e.t);
-    if (e.t === 'break') { const c = this.cells.get(`${e.x / 16},${e.y / 16}`); c?.setVisible(false); this.burst('shard', e.x + 8, e.y + 8, 5, 90, 800, 1.6); }
+    if (e.t === 'break') { const c = this.cells.get(`${e.x / 16},${e.y / 16}`); c?.setVisible(false); this.halos.get(`${e.x / 16},${e.y / 16}`)?.setVisible(false); this.burst('shard', e.x + 8, e.y + 8, 5, 90, 800, 1.6); }
     if (e.t === 'coin') { const c = this.cells.get(`${Math.floor(e.x / 16)},${Math.floor(e.y / 16)}`); if (c?.texture.key.startsWith('coin')) c.setVisible(false); this.burst('white', e.x, e.y, 5, 50, 100, 0.2); }
     if (e.t === 'coinpop') { const o = this.add.image(e.x + 8, e.y - 6, 'coin-0').setDepth(12); this.worldObjs.push(o); this.bits.push({ o, vx: 0, vy: -200, t: 0.45, g: 800 }); }
     if (e.t === 'splash') this.burst('spray', e.x, e.y, 14, 110, 600, 1.5);

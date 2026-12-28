@@ -17,7 +17,7 @@ export interface Platform { id: number; kind: VehicleKind; x: number; y: number;
 export type Mode = 'play' | 'dying' | 'warp' | 'flag' | 'walkoff' | 'dead' | 'clear';
 
 export interface WorldState {
-  mode: Mode; modeT: number; tick: number; time: number; score: number; coins: number; postcards: number[]; extraLives: number;
+  mode: Mode; modeT: number; tick: number; time: number; score: number; coins: number; hearts: number; postcards: number[]; extraLives: number;
   grid: Uint8Array; hits: Record<string, number>; p: Player;
   enemies: Enemy[]; items: Item[]; balls: Ball[]; platforms: Platform[];
   checkpoint: number; warp: number; nextId: number; prevJump: boolean; prevRun: boolean; flagBonus: number;
@@ -26,6 +26,9 @@ export interface WorldState {
 const overlap = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
   a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const solid = (t: number) => t === T.GROUND || t === T.BRICK || t === T.PACKET || t === T.USED || t === T.CRATE;
+
+/** Spends one heart; false when that was the last. */
+const spendHeart = (s: WorldState) => --s.hearts > 0;
 
 export class World {
   s: WorldState;
@@ -37,7 +40,7 @@ export class World {
     const body = (x: number, y: number, w: number, h: number): Body => ({ x, y, px: x, py: y, w, h, vx: 0, vy: 0, grounded: false });
     const sizes: Record<EnemyKind, [number, number]> = { pigeon: [13, 13], kite: [16, 9], basket: [15, 14], trolley: [18, 15] };
     this.s = {
-      mode: 'play', modeT: 0, tick: 0, time: city.time, score: carry?.score ?? 0, coins: carry?.coins ?? 0,
+      mode: 'play', modeT: 0, tick: 0, time: city.time, score: carry?.score ?? 0, coins: carry?.coins ?? 0, hearts: 3,
       postcards: [...(carry?.postcards ?? [])], extraLives: 0, grid: city.grid.slice(), hits: {},
       p: { ...body(at.x, at.y - 14, 10, 14), big: false, balls: false, tea: 0, inv: 0, face: 1, coyote: 0, buffer: 0, jumpHeld: false, fast: false, ride: 0, anim: 0, combo: 0, throwT: 0, skid: false },
       enemies: city.enemies.map(e => {
@@ -128,6 +131,7 @@ export class World {
     const p = this.s.p;
     if (p.inv > 0 || this.s.mode !== 'play') return;
     if (p.big) { p.big = false; p.balls = false; p.h = 14; p.y += 12; p.py += 12; p.inv = 1.8; this.emit('hurt', p.x, p.y); }
+    else if (spendHeart(this.s)) { p.inv = 2; this.emit('hurt', p.x, p.y); }
     else this.die();
   }
   private die() {
@@ -249,7 +253,7 @@ export class World {
       p.throwT = 0.18; this.emit('throw', x, p.y);
     }
     city.checkpoints.forEach((c, i) => {
-      if (i > s.checkpoint && Math.abs(p.x - c.x) < 14 && p.y + p.h > c.y - 60) { s.checkpoint = i; this.emit('checkpoint', c.x, c.y); }
+      if (i > s.checkpoint && p.x > c.x - 10 && p.x < city.mainCols * TS) { s.checkpoint = i; this.emit('checkpoint', c.x, c.y); }
     });
     city.warps.forEach((w, i) => {
       if (p.x + p.w / 2 > w.x && p.x + p.w / 2 < w.x + w.w && Math.abs(p.y + p.h - w.y) < 2 && p.grounded && (w.auto || inp.down)) {
@@ -325,7 +329,7 @@ export class World {
       it.dead = true;
       if (it.kind === 'postcard') { s.postcards.push(this.city.items.findIndex(d => d.kind === 'postcard' && Math.abs(d.x - it.x) < 1)); this.score(2000, it.x, it.y); this.emit('postcard', it.x, it.y); continue; }
       this.score(1000, it.x, it.y); this.emit('power', it.x, it.y);
-      if (it.kind === 'tea') p.tea = 12; else { this.grow(); if (it.kind === 'fishball') p.balls = true; }
+      if (it.kind === 'tea') p.tea = 12; else { this.grow(); s.hearts = Math.min(3, s.hearts + 1); if (it.kind === 'fishball') p.balls = true; }
     }
     s.items = s.items.filter(i => !i.dead && i.y < ROWS * TS + 20);
   }
