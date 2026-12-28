@@ -45,6 +45,7 @@ export class Sound {
       else if (s.place === 'uk') { if (i % (s.bar === 12 ? 6 : 8) === 4) this.hiss(t, 0.04, 0.06, 5200, m), this.hiss(t + 0.012, 0.05, 0.05, 4200, m); if (at % (s.bar * 8) === 0) this.note(330, t, 1.6, 'sine', 0.08, m); }
       // Peking opera woodblock, small gong with a rising pitch, and cymbals
       else if (s.place === 'bj') { if (i === 0 || i === 6 || i === 10 || i === 12) this.note(1250, t, 0.05, 'triangle', 0.09, m, 1000); if (at % (s.bar * 4) === s.bar * 4 - 4) this.note(620, t, 0.4, 'triangle', 0.08, m, 760); if (at % (s.bar * 8) === 0) this.hiss(t, 0.6, 0.06, 6500, m); }
+      else if (s.place === 'fr') { if (i % 4 === 2) this.hiss(t, 0.09, 0.05, 3800, m); if (at % (s.bar * 2) === s.bar) this.note(2640, t, 0.5, 'sine', 0.035, m); }
       else if (i % 8 === 4) this.hiss(t, 0.05, 0.1, 3600, m);
       // Bass, chords and arpeggio follow the chord
       const bs = pat(s.bass); if (bs !== '-' && (!rest || build)) { let r = ch.root - 24 + (bs === '8' ? 12 : bs === '5' ? 7 : 0); while (r < 31) r += 12; while (r > 54) r -= 12; const d = dt * (s.bassTone === 'sub' ? 3 : 1.7); if (s.bassTone === 'saw') this.synth('sawtooth', N(r), t, d, 0.2, 620, m, 6); else { this.note(N(r), t, d, 'triangle', 0.36, m); if (s.bassTone === 'round') this.synth('square', N(r), t, d, 0.05, 900, m); } }
@@ -82,6 +83,10 @@ export class Sound {
       case 'fiddle': this.sing('sawtooth', f, t, d, 0.26 * k, 3400, 2, 0.98, 0.009, 0.03, 0, out); break;
       case 'banhu': this.sing('sawtooth', f, t, d, 0.26 * k, 2900, 3.5, 0.95, 0.013, 0.045, 0, out); break;
       case 'jinghu': this.sing('sawtooth', f, t, d, 0.26 * k, 4600, 4, 0.955, 0.016, 0.025, 0, out); break;
+      // Musette tuning: reeds a hair apart, so held notes shimmer
+      case 'accordion': for (const [h, v] of [[0.994, 0.16], [1, 0.18], [1.006, 0.16], [2, 0.06]]) this.synth('sawtooth', f * h, t, d * 0.96, v * k, 2600, out, 0, 0.025); break;
+      case 'flute': this.sing('triangle', f * 2, t, d, 0.17 * k, 4200, 1, 0.99, 0.006, 0.05, 0.012 * k, out); this.sing('sine', f, t, d, 0.12 * k, 3000, 1, 0.99, 0.006, 0.05, 0, out); break;
+      case 'piano': for (const [h, v, l] of [[1, 0.52, 2], [2, 0.16, 1.2], [3, 0.06, 0.7]]) this.note(f * h, t, Math.max(0.7, Math.min(l, d * 1.2)), h === 1 ? 'triangle' : 'sine', v * k, out); break;
       case 'pipa': this.string(f, t, Math.max(0.35, d), 0.28 * k, out); if (d > 0.4) for (let q = 1; q * 0.085 < d * 0.8; q++) this.string(f, t + q * 0.085, 0.14, 0.09 * k, out); break;
       case 'organ': for (const [h, v] of [[0.5, 0.05], [1, 0.12], [1.5, 0.03], [2, 0.07], [3, 0.03], [4, 0.03]]) this.synth('sine', f * h, t, d * 0.95, v * k, 8000, out, 0, 0.01, true); break;
     }

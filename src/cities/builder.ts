@@ -28,7 +28,7 @@ export class CityBuilder {
   room(x0: number, x1: number, roof: number) { this.ground(x0 - 2, x1 + 2); for (let y = 0; y < ROWS; y++) for (let x = x0 - 2; x <= x1 + 2; x++) if (y <= roof || x < x0 || x > x1) this.set(x, y, T.GROUND); }
   enemy(kind: EnemyKind, x: number, h = 0) { this.d.enemies.push({ kind, x: x * TS, y: (G - h) * TS }); }
   /** `top` is the height of the surface you stand on, in tiles above the street. */
-  vehicle(kind: VehicleKind, x: number, w: number, top: number, o: { mode?: 'loop' | 'sink' | 'ride' | 'wheel'; dx?: number; dy?: number; period?: number; phase?: number } = {}) {
+  vehicle(kind: VehicleKind, x: number, w: number, top: number, o: { mode?: 'loop' | 'sink' | 'ride' | 'wheel' | 'float'; dx?: number; dy?: number; period?: number; phase?: number } = {}) {
     this.d.platforms.push({ kind, x: x * TS, y: (G - top) * TS, w: w * TS, mode: o.mode ?? 'loop', dx: (o.dx ?? 0) * TS, dy: -(o.dy ?? 0) * TS, period: o.period ?? 5, phase: o.phase ?? 0 });
   }
   /** A turning wheel: `n` platforms `w` wide circle clockwise around column `cx`, `r` tiles out, each `period` seconds. The pale rim is scenery. */
@@ -42,6 +42,8 @@ export class CityBuilder {
   }
   /** Cracked stones: they drop soon after you stand on them, then come back. Surface is one tile above `h`. */
   crumble(x0: number, x1: number, h: number) { for (let x = x0; x <= x1; x++) this.set(x, G - 1 - h, T.CRUMBLE); }
+  /** Lamps to stand on while lit; `B` lamps shine while `A` lamps are dark. Surface is one tile above `h`. */
+  lamps(x0: number, x1: number, h: number, set: 'A' | 'B') { for (let x = x0; x <= x1; x++) this.set(x, G - 1 - h, set === 'A' ? T.GLOW_A : T.GLOW_B); }
   /** Opens a round space in solid rock, never below the street. */
   carve(cx: number, h: number, r: number) { for (let x = Math.floor(cx - r); x <= cx + r; x++) for (let y = 0; y < G; y++) if ((x + 0.5 - cx) ** 2 + (G - y - 0.5 - h) ** 2 < r * r) this.set(x, y, T.EMPTY); }
   open(x0: number, x1: number, h0: number, h1: number) { for (let x = x0; x <= x1; x++) for (let h = h0; h <= h1; h++) this.set(x, G - 1 - h, T.EMPTY); }

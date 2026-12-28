@@ -1,4 +1,4 @@
-import { CityDef, EnemyKind, GameEvent, Input, ItemKind, ROWS, T, TS, VIEW_W, VehicleKind } from './types';
+import { CityDef, EnemyKind, GameEvent, glow, Input, ItemKind, ROWS, T, TS, VIEW_W, VehicleKind } from './types';
 
 import { Difficulty, LEVELS } from './difficulty';
 
@@ -15,7 +15,7 @@ export interface Player extends Body {
 export interface Enemy extends Body { id: number; kind: EnemyKind; dir: 1 | -1; state: 'idle' | 'walk' | 'closed' | 'roll' | 'squashed' | 'flipped'; t: number; baseY: number; }
 export interface Item extends Body { id: number; kind: ItemKind; rise: number; dir: 1 | -1; dead: boolean; }
 export interface Ball extends Body { id: number; dead: boolean; t: number; }
-export interface Platform { id: number; kind: VehicleKind; x: number; y: number; px: number; py: number; w: number; t: number; sink: number; going: boolean; }
+export interface Platform { id: number; kind: VehicleKind; x: number; y: number; px: number; py: number; w: number; t: number; sink: number; going: boolean; /** Ticks since a balloon last had a rider. */ idle?: number; }
 export type Mode = 'play' | 'dying' | 'warp' | 'flag' | 'walkoff' | 'dead' | 'clear';
 
 export interface WorldState {
@@ -66,7 +66,8 @@ export class World {
   tile(cx: number, cy: number) {
     if (cx < 0 || cx >= this.city.cols) return T.GROUND;
     if (cy < 0 || cy >= ROWS) return T.EMPTY;
-    return this.s.grid[cy * this.city.cols + cx];
+    const t = this.s.grid[cy * this.city.cols + cx];
+    return t === T.GLOW_A || t === T.GLOW_B ? glow(t, this.s.tick) ? T.ONEWAY : T.EMPTY : t;
   }
   private setTile(cx: number, cy: number, t: number) { this.s.grid[cy * this.city.cols + cx] = t; }
   private emit(t: string, x: number, y: number, v?: number) { this.events.push({ t, x, y, v }); }
@@ -209,6 +210,9 @@ export class World {
         f.x = d.x + d.dx * k; f.y = d.y + d.dy * k;
       } else if (d.mode === 'wheel') {
         f.t += DT; const a = (f.t / d.period) * Math.PI * 2; f.x = d.x + d.dx * Math.sin(a); f.y = d.y - d.dx * Math.cos(a);
+      } else if (d.mode === 'float') {
+        f.idle = on ? 0 : (f.idle ?? 99) + 1; // waits through a hop before drifting down
+        f.sink = Math.max(0, Math.min(-d.dy, f.sink + (on ? 44 : f.idle > 50 ? -40 : 0) * DT)); f.y = d.y - f.sink;
       } else if (d.mode === 'sink') {
         f.t += DT; f.sink = Math.max(0, Math.min(40, f.sink + (on ? 22 : -26) * DT)); f.y = d.y + f.sink;
       } else {

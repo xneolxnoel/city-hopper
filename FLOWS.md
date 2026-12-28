@@ -53,3 +53,8 @@
 - Title has five cities on one row (also on a 375px phone). Next runs Hong Kong, Tokyo, New York, London, Beijing, then Hong Kong again. Four postcards in every city.
 - London: Notting Hill, Westminster, Tower Bridge plates. Three wheels turn clockwise; each has a plainer second way (taxi under the carousel, boat under the London Eye, trampoline under the lift wheel). Bridge halves rise and fall. TUBE entrance: Down, three round tunnels, exit comes out in Westminster.
 - Beijing: 胡同, 故宫, 长城 plates. Dragons move in a wave; you can walk along them. Cracked stones fall about half a second after you stand on them and return after about three; every fall there lands on ground with a trampoline or steps back, never a lost life. 地铁 entrance: Down, climb four levels, exit at the top comes out by the palace.
+
+# Change: Paris
+- Title has six cities: one row on wide screens, two rows of three on an upright phone with Start just below the picture. Next runs ... Beijing, Paris, then Hong Kong.
+- Paris: Montmartre, The Seine, Eiffel Tower. Stand on a balloon and it rises; hop off and it waits, then sinks. Gold and pink lamps take turns: solid when lit, flicker before going dark, a faint dotted outline when off. Missing a lamp always lands on ground.
+- METRO entrance: Down, drop past the spiral stair at Abbesses, along the platform, up the steps or lift at Concorde, out beside the Seine.

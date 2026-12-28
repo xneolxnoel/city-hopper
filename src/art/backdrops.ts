@@ -4,6 +4,7 @@ import { tkBackdrop } from './tokyo';
 import { nyBackdrop } from './newyork';
 import { ldBackdrop } from './london';
 import { bjBackdrop } from './beijing';
+import { paBackdrop } from './paris';
 
 export interface Layer { key: string; c: HTMLCanvasElement; speed: number; y: number; drift?: number; }
 const W = 800, H = 224;
@@ -92,6 +93,7 @@ export function backdrop(t: ZoneTheme): Layer[] {
   if (t === 'brooklyn' || t === 'times' || t === 'empire' || t === 'clark') return nyBackdrop(t);
   if (t === 'notting' || t === 'westminster' || t === 'thames' || t === 'tube') return ldBackdrop(t);
   if (t === 'hutong' || t === 'palace' || t === 'greatwall' || t === 'bjsubway') return bjBackdrop(t);
+  if (t === 'montmartre' || t === 'seine' || t === 'eiffel' || t === 'metro12') return paBackdrop(t);
   if (t !== 'metro') return tkBackdrop(t);
   return [{ key: 'mt', c: mongKokStation(), speed: 0.5, y: 0 }];
 }
