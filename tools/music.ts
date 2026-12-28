@@ -1,0 +1,2 @@
+import { parse, TUNES } from '../src/music';
+for (const [k, t] of Object.entries(TUNES)) { const p = parse(t), bad = p.bars.map((b, i) => [i + 1, b]).filter(b => b[1] !== t.bar); console.log(k, t.title, p.bars.length, 'bars', (p.total * 15 / t.bpm).toFixed(0) + 's', 'range', Math.min(...p.notes.map(n => n.midi)), Math.max(...p.notes.map(n => n.midi)), bad.length ? 'BAD ' + JSON.stringify(bad) : 'ok'); }

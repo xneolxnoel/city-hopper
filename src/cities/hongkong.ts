@@ -39,7 +39,7 @@ export function hongKong() {
   b.crates(108, 1); b.crates(109, 2); b.crates(110, 3); b.crates(111, 4); b.crates(112, 4);
 
   // ---------- 2. Victoria Harbour ----------
-  b.ground(113, 121); b.checkpoint(115.5); b.decor('clock', 117.5);
+  b.ground(113, 121); b.checkpoint(115.5, 0, true); b.decor('clock', 117.5);
   b.liquid(122, 155, T.WATER);
   b.vehicle('ferry', 122.5, 6, 1, { dx: 4.5, period: 7 }); b.coins(125, 128, 4);
   b.vehicle('junk', 135, 4, 0, { dy: 2, period: 4 }); b.coins(136, 137, 5);
@@ -56,7 +56,7 @@ export function hongKong() {
   b.packet(194, 3); b.packet(195, 3, 'fishball'); b.packet(196, 3); b.enemy('trolley', 204); b.enemy('pigeon', 200); b.crates(198, 2);
 
   // ---------- 3. The Peak ----------
-  b.ground(207, 221); b.checkpoint(208.5); b.decor('tree', 210); b.decor('tree', 217); b.decor('lampPeak', 214);
+  b.ground(207, 221); b.checkpoint(208.5, 0, true); b.decor('tree', 210); b.decor('tree', 217); b.decor('lampPeak', 214);
   b.ground(222, 229, 2); b.ground(230, 238, 4); b.decor('tree', 224, 2); b.decor('tree', 235, 4);
   b.brick(214, 217, 3); b.packet(216, 3, 'tart'); b.enemy('basket', 220); b.enemy('pigeon', 228, 2); b.enemy('basket', 236, 4); b.packet(233, 7);
   b.coins(240, 241, 6);

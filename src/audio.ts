@@ -1,48 +1,70 @@
-/* All sound is synthesised here: an original chip tune plus effects. */
+/* All sound is synthesised here: the tunes in music.ts plus effects. */
+import { Note, parse, Tune, TUNES } from './music';
 const N = (m: number) => 440 * 2 ** ((m - 69) / 12);
-type Song = { bpm: number; lead: (number | 0)[]; bass: number[]; wave: OscillatorType; hat: boolean };
-// Eighth notes, 8 bars. 0 = rest. G major pentatonic, original melody.
-const STREET: Song = { bpm: 152, wave: 'square', hat: true,
-  lead: [74, 0, 71, 74, 76, 0, 74, 0, 71, 69, 67, 0, 69, 71, 0, 0, 72, 0, 76, 0, 79, 76, 74, 0, 71, 74, 69, 0, 0, 67, 69, 0, 74, 0, 71, 74, 79, 0, 76, 0, 81, 79, 76, 0, 74, 76, 0, 0, 72, 74, 76, 79, 0, 76, 74, 71, 69, 0, 71, 0, 67, 0, 0, 0],
-  bass: [43, 50, 43, 50, 40, 47, 40, 47, 48, 43, 48, 43, 50, 45, 50, 45, 43, 50, 43, 50, 40, 47, 40, 47, 48, 43, 50, 45, 43, 50, 43, 38] };
-const HARBOUR: Song = { bpm: 126, wave: 'triangle', hat: true,
-  lead: [76, 0, 0, 79, 0, 0, 81, 0, 79, 0, 76, 0, 74, 0, 0, 0, 72, 0, 0, 76, 0, 0, 79, 0, 76, 74, 0, 72, 69, 0, 0, 0, 76, 0, 0, 79, 0, 0, 84, 0, 81, 0, 79, 0, 76, 0, 0, 0, 77, 0, 76, 0, 74, 0, 72, 0, 74, 0, 76, 0, 72, 0, 0, 0],
-  bass: [48, 55, 48, 55, 45, 52, 45, 52, 41, 48, 41, 48, 43, 50, 43, 50, 48, 55, 48, 55, 45, 52, 45, 52, 41, 48, 43, 50, 48, 55, 48, 43] };
-const PEAK: Song = { bpm: 140, wave: 'square', hat: true,
-  lead: [69, 0, 72, 0, 76, 0, 0, 74, 72, 0, 74, 0, 69, 0, 0, 0, 67, 0, 69, 0, 72, 0, 0, 74, 76, 0, 79, 0, 76, 0, 0, 0, 81, 0, 79, 76, 0, 74, 76, 0, 74, 0, 72, 69, 0, 67, 69, 0, 72, 0, 74, 0, 76, 0, 79, 0, 76, 74, 72, 74, 69, 0, 0, 0],
-  bass: [45, 52, 45, 52, 41, 48, 41, 48, 43, 50, 43, 50, 48, 55, 48, 55, 45, 52, 45, 52, 41, 48, 41, 48, 43, 50, 43, 50, 45, 52, 45, 40] };
-const METRO: Song = { bpm: 116, wave: 'square', hat: false,
-  lead: [57, 0, 60, 57, 0, 62, 0, 60, 0, 0, 55, 0, 57, 0, 0, 0, 57, 0, 60, 57, 0, 64, 0, 62, 0, 60, 0, 55, 57, 0, 0, 0],
-  bass: [33, 33, 36, 33, 31, 31, 33, 33, 33, 33, 36, 33, 38, 36, 31, 33] };
-const SONGS: Record<string, Song> = { street: STREET, harbour: HARBOUR, peak: PEAK, metro: METRO };
+type Ready = Tune & { list: Note[]; total: number; bass: number[] };
+const cache: Record<string, Ready> = {};
+function ready(k: string): Ready {
+  if (cache[k]) return cache[k];
+  const t = TUNES[k], { notes, total } = parse(t), bass: number[] = [];
+  // Two bass notes a bar, following the melody between do, la and sol.
+  for (let at = 0; at < total; at += 8) {
+    const n = [...notes].reverse().find(q => q.at <= at + 1) ?? notes[0], d = (((n.midi - t.key) % 12) + 12) % 12;
+    bass.push((d === 9 ? t.key - 3 : d === 2 || d === 7 || d === 11 ? t.key - 5 : t.key) - 24 + (t.key < 65 ? 12 : 0));
+  }
+  return cache[k] = { ...t, list: notes, total, bass };
+}
 
 export class Sound {
-  ctx?: AudioContext; master?: GainNode; music?: GainNode; noise?: AudioBuffer;
+  ctx?: BaseAudioContext; master?: GainNode; music?: GainNode; noise?: AudioBuffer;
   muted = false; song = ''; step = 0; next = 0; timer = 0; playing = false; hurry = false;
   unlock() {
     if (!this.ctx) {
-      try { this.ctx = new AudioContext(); } catch { return; }
-      this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.5; this.master.connect(this.ctx.destination);
-      this.music = this.ctx.createGain(); this.music.gain.value = 0.42; this.music.connect(this.master);
-      this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate / 2, this.ctx.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      try { this.setup(new AudioContext()); } catch { return; }
       this.timer = window.setInterval(() => this.tick(), 40);
     }
-    void this.ctx.resume();
+    void (this.ctx as AudioContext).resume();
   }
-  setMuted(m: boolean) { this.muted = m; if (this.ctx) this.master!.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.02); }
+  setup(ctx: BaseAudioContext) {
+      this.ctx = ctx;
+      this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.8; this.master.connect(this.ctx.destination);
+      this.music = this.ctx.createGain(); this.music.gain.value = 0.75; this.music.connect(this.master);
+      this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate / 2, this.ctx.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  setMuted(m: boolean) { this.muted = m; if (this.ctx) this.master!.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.02); }
   play(song: string) { if (this.song === song && this.playing) return; this.song = song; this.step = 0; this.playing = true; this.next = (this.ctx?.currentTime ?? 0) + 0.06; }
   stop() { this.playing = false; }
   resume() { if (this.song && !this.playing) { this.playing = true; this.next = (this.ctx?.currentTime ?? 0) + 0.06; } }
-  private tick() {
-    if (!this.ctx || !this.playing) return;
-    const s = SONGS[this.song]; if (!s) return; const dt = 30 / s.bpm / (this.hurry ? 1.3 : 1);
+  tick(ahead = 0.16) {
+    if (!this.ctx || !this.playing || !TUNES[this.song]) return;
+    const s = ready(this.song), dt = 15 / s.bpm / (this.hurry ? 1.25 : 1), m = this.music!;
     if (this.next < this.ctx.currentTime - 0.2) this.next = this.ctx.currentTime + 0.05;
-    while (this.next < this.ctx.currentTime + 0.14) {
-      const l = s.lead[this.step % s.lead.length]; if (l) { this.note(N(l), this.next, dt * 0.95, s.wave, s.wave === 'triangle' ? 0.3 : 0.12, this.music!); }
-      if (this.step % 2 === 0) this.note(N(s.bass[(this.step / 2) % s.bass.length]), this.next, dt * 1.5, 'triangle', 0.32, this.music!);
-      if (s.hat) this.hiss(this.next, this.step % 4 === 2 ? 0.09 : 0.03, this.step % 4 === 2 ? 0.13 : 0.05, 5000, this.music!);
+    while (this.next < this.ctx.currentTime + ahead) {
+      const at = this.step % s.total, t = this.next, beat = at % s.bar;
+      for (const n of s.list) if (n.at === at) this.voice(s.lead, N(n.midi), t, n.len * dt);
+      if (at % 8 === 0) this.note(N(s.bass[at / 8]), t, dt * 7, 'triangle', 0.3, m);
+      if (at % 8 === 4) this.note(N(s.bass[(at - 4) / 8] + 12), t, dt * 3, 'triangle', 0.13, m);
+      if (s.drums === 'march') {
+        if (at % 8 === 0) this.note(105, t, 0.2, 'sine', 0.55, m, 48);
+        if (beat === 12 || beat === 14) this.note(130, t, 0.12, 'sine', 0.32, m, 65);
+        if (at % 4 === 0) this.block(t, beat === 0 ? 0.1 : 0.06);
+        if (at % 64 === 0) this.gong(t);
+      } else if (at % 4 === 0 && (s.drums === 'light' || beat === 0 || beat === 8)) this.block(t, beat === 0 ? 0.09 : 0.05);
       this.step++; this.next += dt;
     }
+  }
+  private block(t: number, v: number) { this.note(920, t, 0.06, 'sine', v, this.music!, 700); }
+  private gong(t: number) { this.hiss(t, 0.7, 0.07, 6000, this.music!); this.note(392, t, 0.8, 'triangle', 0.09, this.music!, 330); }
+  /** Lead instruments loosely after suona, dizi, gaohu and yangqin. */
+  private voice(kind: Tune['lead'], f: number, t: number, d: number) {
+    const m = this.music!;
+    if (kind === 'pluck') { this.note(f, t, Math.max(0.28, d), 'triangle', 0.34, m); this.note(f * 2, t, 0.16, 'square', 0.05, m); return; }
+    const c = this.ctx!, o = c.createOscillator(), g = c.createGain(), q = c.createBiquadFilter(), end = t + d * 0.96;
+    o.type = kind === 'reed' ? 'square' : kind === 'flute' ? 'triangle' : 'sawtooth'; q.type = 'lowpass'; q.frequency.value = kind === 'reed' ? 3200 : kind === 'flute' ? 5000 : 2100;
+    const v = kind === 'reed' ? 0.13 : kind === 'flute' ? 0.36 : 0.3, att = Math.min(kind === 'bowed' ? 0.045 : 0.018, d * 0.3);
+    o.frequency.setValueAtTime(f * (kind === 'bowed' ? 0.985 : 1), t); o.frequency.linearRampToValueAtTime(f, t + att);
+    if (d > 0.3) { const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * (kind === 'bowed' ? 0.011 : 0.006), t + 0.3); lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(end + 0.03); }
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + att); g.gain.linearRampToValueAtTime(v * 0.7, t + d * 0.6); g.gain.linearRampToValueAtTime(0.0001, end);
+    o.connect(q).connect(g).connect(m); o.start(t); o.stop(end + 0.02);
   }
   private note(f: number, t: number, d: number, w: OscillatorType, v: number, out: AudioNode, to?: number) {
     const c = this.ctx!, o = c.createOscillator(), g = c.createGain(); o.type = w; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);

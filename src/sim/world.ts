@@ -1,5 +1,7 @@
 import { CityDef, EnemyKind, GameEvent, Input, ItemKind, ROWS, T, TS, VIEW_W, VehicleKind } from './types';
 
+import { Difficulty, LEVELS } from './difficulty';
+
 /* Deterministic game rules, 60 steps a second. No rendering or browser APIs in this file. */
 const DT = 1 / 60;
 const WALK = 94, RUN = 154, TEA_RUN = 186;
@@ -33,14 +35,14 @@ const spendHeart = (s: WorldState) => --s.hearts > 0;
 export class World {
   s: WorldState;
   events: GameEvent[] = [];
-  constructor(public city: CityDef, carry?: { score: number; coins: number; checkpoint: number; postcards: number[] }) {
+  constructor(public city: CityDef, carry?: { score: number; coins: number; checkpoint: number; postcards: number[] }, public diff: Difficulty = LEVELS.normal) {
     const cp = carry?.checkpoint ?? -1;
     const at = cp >= 0 ? city.checkpoints[cp] : city.start;
     let id = 1;
     const body = (x: number, y: number, w: number, h: number): Body => ({ x, y, px: x, py: y, w, h, vx: 0, vy: 0, grounded: false });
     const sizes: Record<EnemyKind, [number, number]> = { pigeon: [13, 13], kite: [16, 9], basket: [15, 14], trolley: [18, 15] };
     this.s = {
-      mode: 'play', modeT: 0, tick: 0, time: city.time, score: carry?.score ?? 0, coins: carry?.coins ?? 0, hearts: 3,
+      mode: 'play', modeT: 0, tick: 0, time: diff.time, score: carry?.score ?? 0, coins: carry?.coins ?? 0, hearts: diff.hearts,
       postcards: [...(carry?.postcards ?? [])], extraLives: 0, grid: city.grid.slice(), hits: {},
       p: { ...body(at.x, at.y - 14, 10, 14), big: false, balls: false, tea: 0, inv: 0, face: 1, coyote: 0, buffer: 0, jumpHeld: false, fast: false, ride: 0, anim: 0, combo: 0, throwT: 0, skid: false },
       enemies: city.enemies.map(e => {
@@ -55,6 +57,7 @@ export class World {
     };
   }
 
+  usesCheckpoint(i: number) { return this.diff.allCheckpoints || this.city.checkpoints[i].border; }
   tile(cx: number, cy: number) {
     if (cx < 0 || cx >= this.city.cols) return T.GROUND;
     if (cy < 0 || cy >= ROWS) return T.EMPTY;
@@ -253,7 +256,7 @@ export class World {
       p.throwT = 0.18; this.emit('throw', x, p.y);
     }
     city.checkpoints.forEach((c, i) => {
-      if (i > s.checkpoint && p.x > c.x - 10 && p.x < city.mainCols * TS) { s.checkpoint = i; this.emit('checkpoint', c.x, c.y); }
+      if (i > s.checkpoint && this.usesCheckpoint(i) && p.x > c.x - 10 && p.x < city.mainCols * TS) { s.checkpoint = i; this.emit('checkpoint', c.x, c.y); }
     });
     city.warps.forEach((w, i) => {
       if (p.x + p.w / 2 > w.x && p.x + p.w / 2 < w.x + w.w && Math.abs(p.y + p.h - w.y) < 2 && p.grounded && (w.auto || inp.down)) {
@@ -278,10 +281,10 @@ export class World {
       if (e.state === 'squashed') continue;
       if (e.state === 'flipped') { e.vy += 700 * DT; e.y += e.vy * DT; e.x += 40 * DT; continue; }
       if (Math.abs(e.x - p.x) > VIEW_W * 1.6) continue;
-      if (e.kind === 'kite') { e.x -= 48 * DT; e.y = e.baseY + Math.sin(e.t * 2.6) * 20; }
+      if (e.kind === 'kite') { e.x -= 48 * this.diff.speed * DT; e.y = e.baseY + Math.sin(e.t * 2.6) * 20; }
       else {
         const sp = e.state === 'closed' ? 0 : e.state === 'roll' ? 200 : e.kind === 'trolley' ? 78 : e.kind === 'basket' ? 30 : 34;
-        if (this.moveX(e, e.dir * sp * DT)) { e.dir = -e.dir as 1 | -1; if (e.state === 'roll') this.emit('bump', e.x, e.y); }
+        if (this.moveX(e, e.dir * sp * (e.state === 'walk' ? this.diff.speed : 1) * DT)) { e.dir = -e.dir as 1 | -1; if (e.state === 'roll') this.emit('bump', e.x, e.y); }
         e.vy = Math.min(270, e.vy + 900 * DT); this.moveY(e, e.vy * DT);
         if (e.grounded && e.state === 'walk' && e.kind !== 'trolley') {
           const ax = Math.floor((e.dir > 0 ? e.x + e.w : e.x) / TS), t = this.tile(ax, Math.floor((e.y + e.h + 2) / TS));
@@ -329,7 +332,7 @@ export class World {
       it.dead = true;
       if (it.kind === 'postcard') { s.postcards.push(this.city.items.findIndex(d => d.kind === 'postcard' && Math.abs(d.x - it.x) < 1)); this.score(2000, it.x, it.y); this.emit('postcard', it.x, it.y); continue; }
       this.score(1000, it.x, it.y); this.emit('power', it.x, it.y);
-      if (it.kind === 'tea') p.tea = 12; else { this.grow(); s.hearts = Math.min(3, s.hearts + 1); if (it.kind === 'fishball') p.balls = true; }
+      if (it.kind === 'tea') p.tea = 12; else { this.grow(); s.hearts = Math.min(this.diff.hearts, s.hearts + 1); if (it.kind === 'fishball') p.balls = true; }
     }
     s.items = s.items.filter(i => !i.dead && i.y < ROWS * TS + 20);
   }

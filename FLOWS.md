@@ -14,3 +14,7 @@
 # This change
 - Every surface you can stand on or hit has a dark outline and light top; scenery behind is paler; no shop sits behind bricks or scaffolding.
 - Three hits while small before losing a life. Checkpoints also in Mong Kok, mid-harbour, and by the tram.
+# Change: ground view, Hong Kong music, difficulty
+- Standing on scaffold, brick rows, tram roofs: the street or water below stays in view. The Peak too.
+- Four districts play traditional tunes (see src/music.ts), at note values checked by tools/music.ts.
+- Title offers Easy, Normal (default), Hard; hearts, lives and time match; Try again keeps the choice; Change level returns to title.

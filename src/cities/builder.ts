@@ -24,5 +24,5 @@ export class CityBuilder {
   }
   postcard(x: number, h: number) { this.d.items.push({ kind: 'postcard', x: x * TS + 1, y: (G - h) * TS - 1 }); }
   decor(key: string, x: number, h = 0) { this.d.decor.push({ key, x: x * TS, y: (G - h) * TS }); }
-  checkpoint(x: number, h = 0) { this.d.checkpoints.push({ x: x * TS, y: (G - h) * TS }); }
+  checkpoint(x: number, h = 0, border = false) { this.d.checkpoints.push({ border, x: x * TS, y: (G - h) * TS }); }
 }

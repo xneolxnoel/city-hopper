@@ -6,3 +6,6 @@ Original prompt: a Super Mario Bros style game with famous world cities as backg
 - Preview hosting blocks browser storage, so scores last only for the current visit.
 - Backquote key toggles the FPS readout.
 - Lettering: Fusion Pixel font, SIL OFL 1.1 (public/FUSION-PIXEL-OFL.txt).
+- Difficulty lives in `src/sim/difficulty.ts`; `npx tsx tools/solve.ts easy|normal|hard` proves each level.
+- Music: `src/music.ts` (numbered notation with sources); `npx tsx tools/music.ts` checks bar lengths. Avoid Cantopop hits: still in copyright.
+- Camera keeps the ground under the player in view (`floors` in scene.ts).

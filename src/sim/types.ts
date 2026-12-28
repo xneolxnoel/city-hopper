@@ -33,7 +33,7 @@ export interface CityDef {
   enemies: { kind: EnemyKind; x: number; y: number }[];
   items: { kind: ItemKind; x: number; y: number }[];
   visuals: Visual[]; decor: Decor[]; warps: Warp[];
-  checkpoints: { x: number; y: number }[];
+  checkpoints: { x: number; y: number; border: boolean }[];
   start: { x: number; y: number };
   goal: { x: number; top: number; base: number; door: number };
 }

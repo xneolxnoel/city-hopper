@@ -17,13 +17,18 @@
     <div id="hint" hidden></div>
     <section id="title" class="screen">
       <h1 class="plate"><canvas data-zh="香港" data-scale="3" aria-hidden="true"></canvas><span>City Hopper</span><small>Hong Kong</small></h1>
+      <fieldset id="levels"><legend>Difficulty</legend>
+        <label><input type="radio" name="level" value="easy"><span>Easy<small>5 hearts, 5 lives</small></span></label>
+        <label><input type="radio" name="level" value="normal" checked><span>Normal<small>3 hearts, 3 lives</small></span></label>
+        <label><input type="radio" name="level" value="hard"><span>Hard<small>1 heart, 3 lives</small></span></label>
+      </fieldset>
       <button id="play" class="btn">Start</button>
       <p class="keys desk"><kbd>←</kbd><kbd>→</kbd> move <kbd>Space</kbd> jump <kbd>Shift</kbd> run and throw <kbd>↓</kbd> enter station</p>
       <p class="keys touch">Hold Run for longer jumps. Press Down at the station entrance.</p>
     </section>
-    <section id="pause" class="screen dim" hidden><div class="panel"><h2>Paused</h2><button id="resume" class="btn">Resume</button><button id="quit" class="btn alt">Quit to title</button></div></section>
-    <section id="over" class="screen dim" hidden><div class="panel"><h2>Game over</h2><p id="o-text"></p><button id="retry" class="btn">Try again</button></div></section>
-    <section id="clear" class="screen dim" hidden><div class="panel card"><div class="stamp"><canvas data-zh="香港" data-scale="3" data-color="#b3202b" aria-hidden="true"></canvas><span>Hong Kong</span></div><div><h2>City stamped</h2><dl id="c-stats"></dl><button id="again" class="btn">Play again</button></div></div></section>
+    <section id="pause" class="screen dim" hidden><div class="panel"><h2>Paused</h2><p id="tune"></p><button id="resume" class="btn">Resume</button><button id="quit" class="btn alt">Quit to title</button></div></section>
+    <section id="over" class="screen dim" hidden><div class="panel"><h2>Game over</h2><p id="o-text"></p><button id="retry" class="btn">Try again</button><button class="btn alt home">Change level</button></div></section>
+    <section id="clear" class="screen dim" hidden><div class="panel card"><div class="stamp"><canvas data-zh="香港" data-scale="3" data-color="#b3202b" aria-hidden="true"></canvas><span>Hong Kong</span></div><div><h2>City stamped</h2><dl id="c-stats"></dl><div class="row"><button id="again" class="btn">Play again</button><button class="btn alt home">Change level</button></div></div></div></section>
     <pre id="fps" hidden></pre>
   </div>
     <nav id="tools"><button id="b-pause" aria-label="Pause" title="Pause (P)" hidden>Pause</button><button id="b-mute" aria-pressed="false" title="Sound (M)">Sound on</button></nav>

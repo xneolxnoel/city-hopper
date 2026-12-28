@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CityDef, G, GameEvent, Input, ROWS, T, TS, VIEW_H, VIEW_W, Zone } from './sim/types';
 import { Mode, World } from './sim/world';
+import { Difficulty, LEVELS } from './sim/difficulty';
 import { backdrop } from './art/backdrops';
 import * as S from './art/sprites';
 import { Sound } from './audio';
@@ -11,7 +12,7 @@ type Img = Phaser.GameObjects.Image;
 export interface Hooks { hud(s: World['s'], lives: number, zone: Zone): void; popup(text: string, x: number, y: number): void; zone(z: Zone): void; over(): void; clear(s: World['s']): void; }
 
 export class GameScene extends Phaser.Scene {
-  world!: World; lives = 3; running = false; attract = true; manual = false;
+  world!: World; diff: Difficulty = LEVELS.normal; lives = 3; private floors: number[] = []; private floor = G * TS; running = false; attract = true; manual = false;
   input2: Input = { left: false, right: false, down: false, jump: false, run: false };
   private city!: CityDef; private acc = 0; private map!: Phaser.Tilemaps.TilemapLayer;
   private bgs = new Map<string, { zone: Zone; parts: { o: Phaser.GameObjects.TileSprite; speed: number; y: number; drift: number }[] }>();
@@ -42,7 +43,7 @@ export class GameScene extends Phaser.Scene {
 
   newWorld(carry?: ConstructorParameters<typeof World>[1]) {
     this.worldObjs.forEach(o => o.destroy()); this.worldObjs = []; this.cells.clear(); this.halos.clear(); this.ents.clear(); this.lanterns = []; this.bits = []; this.water = [];
-    const c = this.city; this.world = new World(c, carry); this.snap = true; this.acc = 0; this.zone = undefined;
+    const c = this.city; this.world = new World(c, carry, this.diff); this.floor = G * TS; this.snap = true; this.acc = 0; this.zone = undefined;
     const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => { this.worldObjs.push(o); return o; };
     for (const d of c.decor) { const k = this.tex('d-' + d.key, () => S.decor(d.key)); keep(this.add.image(d.x, d.y, k).setOrigin(0, 1).setDepth(-20)); }
     const tm = this.make.tilemap({ tileWidth: 16, tileHeight: 16, width: c.cols, height: ROWS }); const ts = tm.addTilesetImage('tiles', 'tiles', 16, 16)!; keep(tm.createBlankLayer('m', ts)!.setDepth(0).setCullPadding(30, 20)); this.map = tm.getLayer('m')!.tilemapLayer;
@@ -56,14 +57,16 @@ export class GameScene extends Phaser.Scene {
       if (t === T.BRICK || t === T.PACKET || t === T.COIN) this.cells.set(`${x},${y}`, keep(this.add.image(x * 16 + 8, y * 16 + 8, t === T.BRICK ? 'brick' : t === T.PACKET ? 'packet' : 'coin-0').setDepth(2)));
     }
     c.visuals.forEach((v, i) => keep(this.add.image(v.col * 16 - (v.kind === 'buoy' ? 1 : 2), v.row * 16, this.tex('v' + i, () => S.visual(v))).setOrigin(0, 0).setDepth(v.kind === 'bamboo' ? -5 : 1)));
-    c.checkpoints.forEach((p, i) => this.lanterns.push(keep(this.add.image(p.x, p.y, i <= this.world.s.checkpoint ? 'lantern1' : 'lantern0').setOrigin(0.5, 1).setDepth(-4))));
+    c.checkpoints.forEach((p, i) => this.lanterns.push(keep(this.add.image(p.x, p.y, i <= this.world.s.checkpoint ? 'lantern1' : 'lantern0').setOrigin(0.5, 1).setDepth(-4).setVisible(this.world.usesCheckpoint(i)))));
+    // Surface of the street, water or hillside in each column; -1 over an open drop.
+    this.floors = Array.from({ length: c.cols }, (_, x) => { let y = ROWS; while (y > 0 && [T.GROUND, T.WATER, T.ROAD].includes(c.grid[(y - 1) * c.cols + x] as 1)) y--; return y === ROWS ? -1 : y * TS; });
     const g = c.goal; keep(this.add.rectangle(g.x + 1, g.top, 3, g.base - g.top, 0xe8ecf4).setOrigin(0, 0).setDepth(1)); keep(this.add.rectangle(g.x + 4, g.top, 1, g.base - g.top, 0x7f8aa6).setOrigin(0, 0).setDepth(1));
     keep(this.add.rectangle(g.x - 1, g.top - 5, 7, 6, 0xffd04a).setOrigin(0, 0).setDepth(1)); this.flagImg = keep(this.add.image(g.x + 4, g.top + 4, 'flag').setOrigin(0, 0).setDepth(1));
     this.hero = keep(this.add.image(0, 0, 'hero-0-idle').setOrigin(0.5, 1).setDepth(10));
     if (this.attract) { this.cells.forEach(o => o.setVisible(false)); this.halos.forEach((o, k) => { if (this.cells.has(k)) o.setVisible(false); }); }
     this.draw(1);
   }
-  start() { this.lives = 3; this.attract = false; this.newWorld(); this.running = true; }
+  start() { this.lives = this.diff.lives; this.attract = false; this.newWorld(); this.running = true; }
   toTitle() { this.attract = true; this.running = false; this.newWorld(); }
 
   private last = 0;
@@ -113,9 +116,11 @@ export class GameScene extends Phaser.Scene {
     const bonus = p.x > c.mainCols * TS, bz = c.zones[c.zones.length - 1];
     const lo = bonus ? bz.x0 * TS - 16 : 0, hi = (bonus ? (bz.x1 + 1) * TS : c.mainCols * TS) - VIEW_W;
     const tx = this.attract ? 60 + (this.calm ? 0 : (Math.sin(now / 900 - 1.57) + 1) * 260) : Phaser.Math.Clamp(x + 5 - VIEW_W * 0.42, lo, hi);
-    let ty = ROWS * TS - VIEW_H; if (!bonus && s.mode !== 'dying') ty = Math.min(ty, Math.max(-24, y + p.h - 168)); else if (s.mode === 'dying') ty = this.camY;
-    const near = y + p.h > this.camY + 172 || y < this.camY + 48 || (p.grounded && !this.attract);
-    if (this.snap) { this.camX = tx; this.camY = ty; this.snap = false; } else { this.camX = tx; if (near) this.camY += (ty - this.camY) * 0.09; }
+    // Keep the ground under the player on screen, so every jump down can be judged; rise only when headroom runs out.
+    const under = this.floors[Math.floor((p.x + 5) / TS)] ?? -1; if (under >= 0) this.floor = under;
+    let ty = ROWS * TS - VIEW_H;
+    if (s.mode === 'dying') ty = this.camY; else if (!bonus) ty = Math.max(-64, Math.min(ty, this.floor + 32 - VIEW_H, y - (p.grounded ? 34 : 6)));
+    this.camX = tx; if (this.snap) { this.camY = ty; this.snap = false; } else this.camY += (ty - this.camY) * 0.12;
     cam.setScroll(Math.round(this.camX * SCALE) / SCALE, Math.round(this.camY * SCALE) / SCALE);
     const vx = cam.scrollX, col = (vx + VIEW_W / 2) / TS, climb = ROWS * TS - VIEW_H - cam.scrollY;
     // Backdrops fade into each other around district borders
@@ -152,7 +157,7 @@ export class GameScene extends Phaser.Scene {
       .setVisible(!(p.inv > 0 && s.mode === 'play' && Math.floor(s.tick / 4) % 2)).setAlpha(s.mode === 'warp' ? Math.max(0, 1 - s.modeT * 2) : s.mode === 'walkoff' && p.x >= c.goal.door ? 0 : 1);
     if (p.tea > 0 && (p.tea > 2.5 || Math.floor(s.tick / 6) % 2)) this.hero.setTint(Math.floor(s.tick / 5) % 2 ? 0xffd9a0 : 0xffffff); else if (p.balls) this.hero.setTint(0xffe6c4); else this.hero.clearTint();
     const drop = s.mode === 'flag' ? Math.min(1, s.modeT) : s.mode === 'walkoff' || s.mode === 'clear' ? 1 : 0; this.flagImg.y = c.goal.top + 4 + drop * (c.goal.base - c.goal.top - 26);
-    this.sound2.hurry = s.time < 60 && s.mode === 'play';
+    this.sound2.hurry = s.time < 40 && s.mode === 'play';
     if (!this.attract) this.hooks.hud(s, this.lives, this.zone!);
   }
 }
