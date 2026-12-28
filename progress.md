@@ -8,5 +8,5 @@ Original prompt: a Super Mario Bros style game with famous world cities as backg
 - Backquote key toggles the FPS readout.
 - Lettering: Fusion Pixel font, SIL OFL 1.1 (public/FUSION-PIXEL-OFL.txt).
 - Difficulty lives in `src/sim/difficulty.ts`; `npx tsx tools/solve.ts easy|normal|hard [hong-kong|tokyo|new-york]` proves each level.
-- Music: `src/music.ts`, original songs in modern styles (the earlier traditional tunes are in git history before this change); `npx tsx tools/music.ts` checks bars and clashes. Do not transcribe released songs.
+- Music: `src/music.ts`, each city's own out-of-copyright tunes on local instruments over modern beats (the user asked for both modern and suited to the city). `npx tsx tools/music.ts` checks bars and clashes. Do not transcribe released songs.
 - Camera keeps the ground under the player in view (`floors` in scene.ts).

@@ -44,3 +44,7 @@
 # Change: the New York wall
 - Holding Right from Times Square rides the steam to the first Empire State roof; two green sheds are a second way up. Steam never stops. Near the first steam: "Stand on the steam to float up", until used once.
 - `solve.ts normal new-york nosteam` must pass; `tools/walk.ts` shows where holding right gets a newcomer.
+
+# Change: Easy lives and city music
+- Easy shows and starts with 5 hearts, 10 lives. Normal and Hard unchanged.
+- Every area plays a tune from its own city; Pause names it, for example "將軍令, The General's Command (drum and bass)".
