@@ -32,3 +32,11 @@ export function rng(seed: number) { return () => { seed = (seed * 1664525 + 1013
 export function disc(r: Rect, cx: number, cy: number, rad: number, c: string) {
   for (let y = -rad; y <= rad; y++) { const w = Math.floor(Math.sqrt(rad * rad - y * y + rad * 0.6)); r(cx - w, cy + y, w * 2 + 1, 1, c); }
 }
+/** Boat seen from the side. The deck at `y` is the only bright, level edge: it is the widest part, and all below is one plain hull that narrows to the water, so nobody aims for a lower "floor". */
+export function boat(r: Rect, w: number, y: number, h: number, hull: string, plank: string, o: { ports?: string; name?: string; ink?: string } = {}) {
+  r(0, y, w, 4, '#fff6dc'); r(0, y + 4, w, 2, INK);
+  for (let i = 6; i < h; i++) { const k = 6 + (i / h) ** 2 * 13; r(k, y + i, w - k * 2, 1, hull); }
+  for (let x = 14; x < w - 12; x += 12) for (let i = 6; i < h; i++) { const k = 8 + (i / h) ** 2 * 13; if (x > k && x < w - k) r(x, y + i, 1, 1, plank); }
+  if (o.name) zh(r, o.name, Math.round(w / 2 - textW(o.name) / 2), y + 8, o.ink ?? '#fff6dc');
+  else if (o.ports) for (let x = 20; x < w - 18; x += 12) disc(r, x, y + 13, 2, o.ports);
+}

@@ -1,4 +1,4 @@
-import { canvas, disc, INK, Rect, rng, textW, zh } from './px';
+import { boat, canvas, disc, INK, Rect, rng, textW, zh } from './px';
 import { G, Visual, ZoneTheme } from '../sim/types';
 import { clouds, Layer, sky } from './backdrops';
 
@@ -71,8 +71,8 @@ export function bjVehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: 
     deck(r, w, 14); scales(r, 19); legs(r, 34); r(20, 19, 28, 18, '#e8453c'); r(24, 21, 9, 8, '#fff'); r(28, 23, 4, 5, INK); r(23, 19, 11, 2, '#ffd45a'); r(37, 29, 11, 3, '#ffd45a'); r(41, 25, 5, 3, '#ff8a6a'); r(34, 34, 14, 2, '#fff'); r(30, 37, 14, 3, '#ffd45a'); r(24, 40, 3, 5, '#fff6dc'); r(33, 40, 3, 6, '#fff6dc'); r(40, 40, 3, 4, '#fff6dc'); r(30, 6, 3, 8, '#ffd45a'); r(27, 2, 3, 6, '#ffd45a'); r(39, 6, 3, 8, '#ffd45a'); r(42, 2, 3, 6, '#ffd45a');
   }) };
   if (kind === 'lotus') return { oy: 6, c: canvas(w, 18, r => { r(w - 15, 0, 9, 6, '#f7a0bc'); r(w - 13, 0, 5, 3, '#ffd0de'); r(1, 6, w - 2, 2, '#e4f8b8'); r(0, 8, w, 5, '#4f9f5a'); r(0, 12, w, 1, INK); r(3, 13, w - 6, 2, '#3a7f4c'); for (let x = 6; x < w - 4; x += 9) r(x, 8, 1, 4, '#8fd07a'); }) };
-  if (kind === 'lakeboat') return { oy: 0, c: canvas(w, 46, r => { // covered lake boat with a painted roof
-    deck(r, w); r(2, 5, w - 4, 5, '#3f8a6a'); for (let x = 4; x < w - 4; x += 6) r(x, 8, 4, 3, '#ffd45a'); for (let x = 5; x < w - 6; x += Math.floor((w - 14) / 4)) r(x, 10, 3, 18, '#c8403a'); r(8, 11, w - 16, 8, '#fff0c4'); r(5, 20, w - 10, 2, '#c8403a'); for (let x = 10; x < w - 8; x += 7) r(x, 22, 2, 6, '#e8b0a0'); r(0, 28, w, 3, '#e8b440'); r(1, 31, w - 2, 7, '#a8403a'); r(5, 38, w - 10, 6, '#7a2c30');
+  if (kind === 'lakeboat') return { oy: 0, c: canvas(w, 46, r => { // painted pleasure boat: lattice in one red hull
+    boat(r, w, 0, 46, '#b04a40', '#97392f'); for (let x = 20; x < w - 18; x += 12) { r(x - 3, 10, 7, 12, '#d88a5a'); r(x, 10, 1, 12, '#b04a40'); }
   }) };
   if (kind === 'cablecar') return { oy: 34, c: canvas(w, 66, r => { r(w / 2 - 1, 0, 3, 34, '#7c8894'); r(w / 2 - 6, 0, 13, 3, '#7c8894'); deck(r, w, 34); r(2, 39, w - 4, 22, '#d8453c'); r(6, 42, w - 12, 10, '#bfe4ee'); for (let x = 18; x < w - 10; x += 14) r(x, 42, 2, 10, '#d8453c'); r(2, 55, w - 4, 2, '#ffd45a'); r(6, 61, w - 12, 3, '#8a2c30'); }) };
   if (kind === 'bjtrain') return { oy: 0, c: canvas(w, 32, r => {

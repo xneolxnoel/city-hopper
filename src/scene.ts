@@ -11,7 +11,7 @@ import { Sound } from './audio';
 export const SCALE = 3;
 const STEP = 1000 / 60;
 type Img = Phaser.GameObjects.Image;
-export interface Hooks { hud(s: World['s'], lives: number, zone: Zone): void; popup(text: string, x: number, y: number): void; zone(z: Zone): void; over(): void; clear(s: World['s']): void; }
+export interface Hooks { /** A postcard was picked up. */ card(index: number): void; hud(s: World['s'], lives: number, zone: Zone): void; popup(text: string, x: number, y: number): void; zone(z: Zone): void; over(): void; clear(s: World['s']): void; }
 
 export class GameScene extends Phaser.Scene {
   world!: World; diff: Difficulty = LEVELS.normal; lives = 3; private floors: number[] = []; private floor = G * TS; running = false; attract = true; manual = false;
@@ -107,6 +107,7 @@ export class GameScene extends Phaser.Scene {
     const q = this.sound2;
     if (e.t === 'score') { const v = this.cameras.main.scrollX; this.hooks.popup(String(e.v), (e.x - v) / VIEW_W, (e.y - this.cameras.main.scrollY) / VIEW_H); return; }
     q.fx(e.t);
+    if (e.t === 'postcard') this.hooks.card(this.world.s.postcards[this.world.s.postcards.length - 1]);
     if (e.t === 'break') { const c = this.cells.get(`${e.x / 16},${e.y / 16}`); c?.setVisible(false); this.halos.get(`${e.x / 16},${e.y / 16}`)?.setVisible(false); this.burst('shard', e.x + 8, e.y + 8, 5, 90, 800, 1.6); }
     if (e.t === 'coin') { const c = this.cells.get(`${Math.floor(e.x / 16)},${Math.floor(e.y / 16)}`); if (c?.texture.key.startsWith('coin')) c.setVisible(false); this.burst('white', e.x, e.y, 5, 50, 100, 0.2); }
     if (e.t === 'coinpop') { const o = this.add.image(e.x + 8, e.y - 6, 'coin-0').setDepth(12); this.worldObjs.push(o); this.bits.push({ o, vx: 0, vy: -200, t: 0.45, g: 800 }); }

@@ -1,4 +1,4 @@
-import { canvas, disc, INK, Rect, rng, textW, zh } from './px';
+import { boat, canvas, disc, INK, Rect, rng, textW, zh } from './px';
 import { G, Visual, ZoneTheme } from '../sim/types';
 import { clouds, Layer, sky } from './backdrops';
 
@@ -70,9 +70,7 @@ export function ldVehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: 
   if (kind === 'blackcab') return { oy: 0, c: canvas(w, 31, r => {
     r(6, 0, w - 12, 3, '#fff6dc'); r(6, 3, w - 12, 1, INK); r(7, 4, w - 14, 9, '#3d4260'); r(10, 5, 18, 7, '#a8dfe6'); r(32, 5, 18, 7, '#a8dfe6'); r(0, 12, w, 12, '#3d4260'); r(0, 12, w, 1, '#7a82aa'); r(0, 15, 3, 3, '#fff6dc'); r(w - 3, 15, 3, 3, '#ff6a5a'); mid(r, 'TAXI', w / 2, 12, '#ffb03c'); wheels(r, [6, w - 17], 20);
   }) };
-  if (kind === 'riverboat') return { oy: 0, c: canvas(w, 40, r => {
-    deck(r, w); r(3, 5, w - 6, 14, '#f7f9fb'); panes(r, 8, 8, '#5fa3c6', 11); r(0, 19, w, 3, '#d8313a'); r(0, 22, w, 11, '#2f4f86'); r(4, 33, w - 8, 5, '#223a66'); mid(r, 'THAMES', w / 2, 22, '#fff');
-  }) };
+  if (kind === 'riverboat') return { oy: 0, c: canvas(w, 40, r => boat(r, w, 0, 40, '#3f659c', '#35568a', { name: 'THAMES' })) };
   if (kind === 'horse') return { oy: 22, c: canvas(w, 46, r => { // carousel seat under a painted horse's rail
     r(w / 2 - 1, 0, 2, 22, '#e0b04a'); r(w / 2 - 4, 0, 8, 2, '#e0b04a'); deck(r, w, 22); r(1, 27, w - 2, 7, '#e88aa8'); for (let x = 2; x < w - 4; x += 8) { r(x, 34, 6, 3, '#ffd45a'); r(x + 2, 37, 2, 2, '#ffd45a'); } r(1, 27, w - 2, 1, '#ffc4d4');
   }) };

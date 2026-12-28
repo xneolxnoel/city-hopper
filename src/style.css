@@ -49,3 +49,13 @@ dl{display:grid;grid-template-columns:auto auto;gap:0 var(--s4);font-size:clamp(
 @media not all and (orientation:portrait){#stage:has(#title:not([hidden]))~#tools{bottom:auto;top:clamp(6px,1.4cqw,16px)}}
 /* Six cities need two rows on upright phones, so the title runs a little below the picture */
 @media(max-width:600px) and (orientation:portrait){#stage:has(#title:not([hidden])){overflow:visible;margin-bottom:76px}#title{inset:0 0 auto;min-height:100%;justify-content:flex-start;padding-top:8px}}
+/* Story pages and postcards: a picture beside a few lines of text */
+#title .plate{font-size:clamp(22px,5.5cqw,66px);padding-inline:clamp(14px,3cqw,40px);white-space:nowrap}
+#story{background:#1b1a2e}.page{grid-template-columns:minmax(0,46%) minmax(0,1fr);width:min(94%,1100px);gap:clamp(10px,2.6cqw,30px);text-align:left;justify-items:start;align-items:center;padding:clamp(10px,2.4cqw,28px)}
+#s-art{width:100%;aspect-ratio:200/125;border:3px solid var(--ink);display:block}.page>div:nth-child(2){display:grid;gap:clamp(4px,1.2cqw,14px);justify-items:start}#s-zh{height:clamp(18px,3cqw,34px)}
+.page h2{font-size:clamp(18px,3.5cqw,40px);text-wrap:balance}#s-text{font-size:clamp(14px,2.3cqw,26px);line-height:1.4}#s-note{font-size:clamp(12px,1.7cqw,19px);color:#b3202b}.page .row{grid-column:1/-1;justify-self:end}
+#note{opacity:.985;will-change:opacity;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(92%,900px);background:var(--plate);color:#111;border:3px solid #111;padding:6px 14px;pointer-events:none;font-size:clamp(14px,1.9vw,22px);line-height:1.25;z-index:2}#note b{font-weight:600;color:#b3202b;font-size:.86em}
+@media(max-width:600px) and (orientation:portrait){#title .plate{font-size:17px;padding-inline:10px;gap:8px}#title .plate canvas{height:18px}
+#stage:has(#story:not([hidden])){overflow:visible;margin-bottom:180px}#story{inset:0 0 auto;min-height:100%}.page{grid-template-columns:1fr;width:100%}.page h2{font-size:21px}#s-art{max-width:340px;justify-self:center}#s-text{font-size:16px;min-height:5.6em}
+#note{bottom:auto;top:calc(100% + 2px);width:96%;font-size:14px;padding:4px 10px}}
+@media not all and (orientation:portrait){#stage:has(#title:not([hidden]))~#tools{left:clamp(6px,1.4cqw,16px);justify-content:space-between}}#tools{pointer-events:none}#tools button{pointer-events:auto}

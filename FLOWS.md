@@ -58,3 +58,9 @@
 - Title has six cities: one row on wide screens, two rows of three on an upright phone with Start just below the picture. Next runs ... Beijing, Paris, then Hong Kong.
 - Paris: Montmartre, The Seine, Eiffel Tower. Stand on a balloon and it rises; hop off and it waits, then sinks. Gold and pink lamps take turns: solid when lit, flicker before going dark, a faint dotted outline when off. Missing a lamp always lands on ground.
 - METRO entrance: Down, drop past the spiral stair at Abbesses, along the platform, up the steps or lift at Concorde, out beside the Seine.
+
+# Change: story and new name
+- Start: three opening pages (once a visit), then the city's reason (once per city), then play. Next, Back, Skip; Enter, Space, arrows and Escape also work. Try again and Play again go straight to play.
+- Picking up a postcard shows Popo's words for about seven seconds without stopping play. Below the picture on upright phones.
+- Postcards button (title, pause, finish): the chosen city's four cards. Missing ones are grey and say which area to search.
+- All 24 found: the finish screen offers Take them home, then two ending pages, then the title. Found cards are remembered between visits where the browser allows it.

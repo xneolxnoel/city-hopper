@@ -1,4 +1,4 @@
-import { canvas, disc, INK, latin, Rect, rng, textW, zh } from './px';
+import { boat, canvas, disc, INK, latin, Rect, rng, textW, zh } from './px';
 import { Visual, ZoneTheme } from '../sim/types';
 import { tkDecor, tkSprite, tkVehicle, tkVisual } from './tokyo';
 import { nyDecor, nySprite, nyVehicle, nyVisual } from './newyork';
@@ -10,7 +10,7 @@ const SKIN = '#f3bd8f', HAIR = '#3a2430', HAT = '#ffd04a', HAT2 = '#e0a020', COA
 export type Pose = 'idle' | 'run0' | 'run1' | 'run2' | 'jump' | 'skid' | 'throw' | 'dead';
 export const POSES: Pose[] = ['idle', 'run0', 'run1', 'run2', 'jump', 'skid', 'throw', 'dead'];
 
-/** Pip, the traveller. Faces right. Small is 18x18, big is 20x30; feet sit on the last row but one. */
+/** Ming, the traveller. Faces right. Small is 18x18, big is 20x30; feet sit on the last row but one. */
 export function hero(big: boolean, pose: Pose) {
   const W = big ? 20 : 18, H = big ? 30 : 18;
   return canvas(W, H, r => {
@@ -162,16 +162,16 @@ export function vehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: nu
     r(0, 26, w, 3, '#2b9a5f'); r(0, 30, 3, 4, '#ffd23c'); r(w - 3, 30, 3, 4, '#d92b35'); for (const x of [9, w - 19]) { r(x, 34, 11, 11, '#2b2b3c'); r(x + 3, 37, 5, 5, '#b8bfce'); }
   }, INK) };
   if (kind === 'ferry') return { oy: 26, c: canvas(w, 62, r => {
-    r(w / 2 - 5, 4, 10, 22, '#f4efdf'); r(w / 2 - 5, 8, 10, 6, '#1c7a50'); r(w / 2 - 7, 3, 14, 3, '#28283a'); r(12, 10, 1, 16, '#dde'); r(13, 11, 7, 5, '#d92b35'); r(w - 14, 10, 1, 16, '#dde');
-    r(0, 26, w, 3, '#e8f1e4'); r(4, 29, w - 8, 13, '#fbf7ea'); for (let x = 8; x < w - 10; x += 10) r(x, 31, 7, 7, '#5fb3c6'); r(2, 41, w - 4, 2, '#d2b36a'); r(0, 43, w, 12, '#1c7a50'); r(2, 55, w - 4, 4, '#135638'); r(5, 59, w - 10, 3, '#0e4028'); r(4, 46, w - 8, 1, '#f4efdf'); for (let x = 10; x < w - 8; x += 12) r(x, 49, 3, 3, '#f4efdf');
+    r(w / 2 - 5, 6, 10, 20, '#e4e6d8'); r(w / 2 - 5, 11, 10, 5, '#7fae96'); r(12, 10, 1, 16, '#dde'); r(13, 11, 7, 5, '#d92b35'); r(w - 14, 10, 1, 16, '#dde');
+    boat(r, w, 26, 36, '#2f8560', '#27704f', { ports: '#a8d8cc' });
   }) };
   if (kind === 'junk') return { oy: 62, c: canvas(w, 84, r => {
     r(w / 2, 0, 2, 64, '#6b431f');
     const sail = (x: number, y: number, sw: number, h: number) => { for (let i = 0; i < h; i++) { const k = Math.sin((i / h) * 2.2 + 0.5) * 5; r(x - k, y + i, sw + k, 1, i % 9 === 0 ? '#7c1f24' : i % 9 < 3 ? '#e05344' : '#c93d38'); } };
     sail(w / 2 - 16, 4, 27, 52); sail(6, 22, 9, 34);
-    r(0, 62, w, 4, '#e0a860'); r(0, 65, w, 1, '#7a4a22'); r(2, 66, w - 4, 8, '#9a5f2e'); r(5, 74, w - 10, 6, '#74431f'); r(4, 69, w - 8, 1, '#d99d57');
+    boat(r, w, 62, 22, '#9a5f2e', '#84502a');
   }) };
-  if (kind === 'sampan') return { oy: 0, c: canvas(w, 16, r => { r(0, 0, w, 4, '#e5b06a'); r(0, 3, w, 1, '#7a4a22'); r(3, 4, w - 6, 6, '#a5692f'); r(7, 10, w - 14, 4, '#7a4a22'); r(8, 6, 5, 4, '#2b2b3c'); r(w - 13, 6, 5, 4, '#2b2b3c'); }) };
+  if (kind === 'sampan') return { oy: 0, c: canvas(w, 18, r => boat(r, w, 0, 18, '#a5692f', '#8c5628')) };
   return { oy: 0, c: canvas(w, 34, r => { r(0, 0, w, 4, '#f4ead0'); r(1, 4, w - 2, 26, '#b3282f'); r(1, 4, w - 2, 2, '#7a1720'); r(1, 21, w - 2, 2, '#f0c04a'); for (let x = 5; x < w - 10; x += 12) { r(x, 8, 9, 10, '#ffe9a6'); r(x, 8, 9, 3, '#fff8dc'); } r(8, 30, 9, 4, '#2b2b3c'); r(w - 17, 30, 9, 4, '#2b2b3c'); }) };
 }
 

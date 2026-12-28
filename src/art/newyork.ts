@@ -1,4 +1,4 @@
-import { canvas, disc, INK, Rect, rng, textW, zh } from './px';
+import { boat, canvas, disc, INK, Rect, rng, textW, zh } from './px';
 import { G, Visual, ZoneTheme } from '../sim/types';
 import { clouds, Layer, sky } from './backdrops';
 
@@ -63,10 +63,7 @@ export function nyVisual(v: Visual) {
 export function nyVehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: number } | undefined {
   const windows = (r: Rect, y: number, h: number, c: string, step = 12, from = 6, to = w - 8) => { for (let x = from; x + step - 3 <= to; x += step) { r(x, y, step - 3, h, c); r(x, y, step - 3, 2, '#ffffff'); } };
   const wheels = (r: Rect, xs: number[], y: number) => { for (const x of xs) { r(x, y, 11, 11, '#2b2b3c'); r(x + 3, y + 3, 5, 5, '#b8bfce'); } };
-  if (kind === 'nyferry') return { oy: 14, c: canvas(w, 56, r => {
-    r(w / 2 - 1, 0, 2, 14, '#dfe5ec'); r(w / 2 + 1, 1, 10, 6, '#3f7fb8'); r(0, 14, w, 3, '#fff6dc'); r(0, 17, w, 2, INK); r(3, 19, w - 6, 13, '#f7f9fb'); windows(r, 21, 8, '#5fa3c6', 11);
-    r(0, 32, w, 3, '#f0a03c'); r(0, 35, w, 11, '#2f6090'); r(3, 46, w - 6, 6, '#234a72'); r(3, 38, w - 6, 1, '#8fc6e4'); mid(r, 'EAST RIVER', w / 2, 35, '#fff');
-  }) };
+  if (kind === 'nyferry') return { oy: 14, c: canvas(w, 56, r => { r(w / 2 - 1, 0, 2, 14, '#dfe5ec'); r(w / 2 + 1, 1, 10, 6, '#3f7fb8'); boat(r, w, 14, 42, '#c9822f', '#b37026', { name: 'EAST RIVER' }); }) };
   if (kind === 'cab') return { oy: 0, c: canvas(w, 31, r => {
     r(6, 0, w - 12, 3, '#fff6dc'); r(6, 3, w - 12, 1, INK); r(7, 4, w - 14, 9, '#f2b824'); r(10, 5, 19, 7, '#a8dfe6'); r(32, 5, 19, 7, '#a8dfe6'); r(0, 12, w, 12, '#f2b824'); r(0, 12, w, 1, '#ffe27a'); r(0, 23, w, 1, '#a87408'); r(0, 14, 3, 3, '#fff6dc'); r(w - 3, 14, 3, 3, '#ff6a5a');
     mid(r, 'TAXI', w / 2, 12, INK); wheels(r, [6, w - 17], 20);

@@ -1,4 +1,4 @@
-import { canvas, disc, INK, Rect, rng, zh } from './px';
+import { boat, canvas, disc, INK, Rect, rng, zh } from './px';
 import { G, Visual, ZoneTheme } from '../sim/types';
 import { clouds, Layer, sky } from './backdrops';
 
@@ -53,10 +53,8 @@ export function tkVisual(v: Visual) {
 
 export function tkVehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: number } | undefined {
   const windows = (r: Rect, y: number, h: number, c: string, step = 12) => { for (let x = 6; x < w - 12; x += step) { r(x, y, step - 3, h, c); r(x, y, step - 3, 2, '#ffffff'); } };
-  if (kind === 'yakata') return { oy: 0, c: canvas(w, 54, r => {
-    r(0, 0, w, 3, '#ffe2b0'); r(0, 3, w, 2, INK); r(3, 5, w - 6, 5, '#8a4a34'); r(6, 10, w - 12, 16, '#fff0c0'); for (let x = 6; x < w - 6; x += 10) r(x, 10, 2, 16, '#8a4a34');
-    for (let x = 9; x < w - 8; x += 12) { r(x, 6, 5, 7, '#ff5a48'); r(x, 6, 5, 1, '#5a2a24'); r(x + 1, 8, 1, 4, '#ffb09a'); }
-    r(0, 26, w, 3, '#d8a566'); r(1, 29, w - 2, 7, '#7a4426'); r(4, 36, w - 8, 6, '#5b321d');
+  if (kind === 'yakata') return { oy: 0, c: canvas(w, 54, r => { // lantern boat
+    boat(r, w, 0, 54, '#8a5238', '#74432d'); for (let x = 20; x < w - 18; x += 12) { r(x - 2, 8, 5, 8, '#ff5a48'); r(x - 1, 9, 1, 5, '#ffb09a'); }
   }) };
   if (kind === 'bus') return { oy: 0, c: canvas(w, 60, r => {
     r(0, 0, w, 3, '#fff6dc'); r(0, 3, w, 2, INK); r(1, 5, w - 2, 47, '#3f9e6a'); r(1, 27, w - 2, 8, '#f6efd9'); r(1, 35, w - 2, 2, '#e0a93a'); windows(r, 10, 14, '#a8dfe6');

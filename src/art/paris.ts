@@ -1,4 +1,4 @@
-import { canvas, disc, INK, Rect, rng, textW, zh } from './px';
+import { boat, canvas, disc, INK, Rect, rng, textW, zh } from './px';
 import { G, Visual, ZoneTheme } from '../sim/types';
 import { clouds, Layer, sky } from './backdrops';
 
@@ -72,9 +72,7 @@ export function paVehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: 
     r(2, 24, w - 4, 3, '#ffd45a'); r(w / 2 - 6, 52, 1, 12, '#8a6a4a'); r(w / 2 + 5, 52, 1, 12, '#8a6a4a'); r(w / 2 - 7, 63, 14, 10, '#b87a42'); r(w / 2 - 7, 63, 14, 2, '#e8b878'); r(w / 2 - 7, 68, 14, 1, '#8a5528');
     veil(r, g, w, 84, '#fff4e818'); deck(r, w);
   }) };
-  if (kind === 'peniche') return { oy: 0, c: canvas(w, 40, r => {
-    deck(r, w); r(3, 5, w - 6, 13, '#d4eef4'); r(3, 5, w - 6, 1, '#fff'); for (let x = 10; x < w - 6; x += 11) r(x, 5, 1, 13, '#5f98ac'); r(3, 11, w - 6, 1, '#a4d0dc'); r(0, 18, w, 3, '#e2504a'); r(0, 21, w, 11, '#fff6e6'); r(4, 32, w - 8, 5, '#3f6f8c'); if (w < 90) mid(r, 'SEINE', w / 2, 20, '#3f6f8c');
-  }) };
+  if (kind === 'peniche') return { oy: 0, c: canvas(w, 40, r => boat(r, w, 0, 40, '#a8504a', '#94423e', { name: 'SEINE' })) };
   if (kind === 'metro12') return { oy: 0, c: canvas(w, 34, r => { // white and sea-green car
     deck(r, w); r(1, 5, w - 2, 21, '#f6f8f4'); r(1, 20, w - 2, 6, '#2f9a80'); r(1, 5, w - 2, 2, '#2f9a80'); for (let x = 6; x + 13 < w; x += 26) { r(x, 8, 12, 9, '#5a7484'); r(x, 8, 12, 2, '#a8c8d0'); if (x + 24 < w) { r(x + 14, 8, 10, 17, '#cfe0dc'); r(x + 15, 9, 3, 7, '#5a7484'); r(x + 20, 9, 3, 7, '#5a7484'); r(x + 19, 8, 1, 17, '#7f9a98'); } } for (const x of [8, 20, w - 28, w - 16]) r(x, 26, 8, 8, '#2b2b3c');
   }) };
