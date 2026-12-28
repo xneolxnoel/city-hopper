@@ -134,6 +134,8 @@ export class GameScene extends Phaser.Scene {
     const under = this.floors[Math.floor((p.x + 5) / TS)] ?? -1; if (under >= 0) this.floor = under;
     let ty = ROWS * TS - VIEW_H;
     if (s.mode === 'dying') ty = this.camY; else if (bonus) ty = Math.max(-8, Math.min(ty, y - (p.grounded ? 70 : 42))); else ty = Math.max(-64, Math.min(ty, this.floor + 32 - VIEW_H, y - (p.grounded ? 34 : 6)));
+    // Look up when an uncollected postcard is close above, so it shows (clear of the score line) before you jump.
+    if (s.mode === 'play' && !this.attract) for (const i of s.items) if (i.kind === 'postcard' && Math.abs(i.x - p.x) < 120 && i.y < p.y && p.y + p.h - i.y < 130) ty = Math.min(ty, Math.max(bonus ? -40 : -64, i.y - 38));
     this.camX = tx; if (this.snap) { this.camY = ty; this.snap = false; } else this.camY += (ty - this.camY) * 0.12;
     cam.setScroll(Math.round(this.camX * SCALE) / SCALE, Math.round(this.camY * SCALE) / SCALE);
     const vx = cam.scrollX, col = (vx + VIEW_W / 2) / TS, climb = ROWS * TS - VIEW_H - cam.scrollY;

@@ -17,3 +17,4 @@ Original prompt: a Super Mario Bros style game with famous world cities as backg
 - A city's four postcards must be placed in zone order (three above ground, then the station), because card number and zone number are matched.
 - Boats use `boat()` in `px.ts`: one bright deck, then a plain narrowing hull. Never draw a second level stripe on something you can ride.
 - Every postcard must pass `cards.ts ... walk` (no running). Checked for all 24 on 29 Dec 2026; the London station and Times Square cards were fixed then.
+- The camera looks up when an uncollected postcard is within about eight tiles above, so every card is on screen, below the score line, before the jump.
