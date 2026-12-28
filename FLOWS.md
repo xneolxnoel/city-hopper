@@ -27,3 +27,5 @@
 # Change: throw message and WASD
 - Eating a skewer shows "Press Shift to throw" (touch: "Tap Run to throw") until the first throw, 10 seconds at most. First skewer: Hong Kong third block of the first brick row; Tokyo block just after the first gate.
 - Title lists arrows and WASD; A and D move, W jumps, S enters the station.
+# Change: Mong Kok station
+- Hong Kong underground: red mosaic wall, 旺角 / Mong Kok signs, line map, glass doors, grey pillars; nameplate reads Mong Kok Station. Nothing in the backdrop has a dark outline or light top edge. A very quick tap on Run still throws.

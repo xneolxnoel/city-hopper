@@ -81,8 +81,9 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (held.delete(e.code)) sync(); });
 document.querySelectorAll<HTMLButtonElement>('#pad button').forEach(b => {
-  const id = 'pad-' + b.dataset.k, off = () => { held.delete(id); b.classList.remove('on'); sync(); };
-  b.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'play') return; b.setPointerCapture(e.pointerId); held.set(id, b.dataset.k as keyof Input); b.classList.add('on'); sync(); });
+  let at = 0, downs = 0; // even the quickest tap lasts three game steps
+  const id = 'pad-' + b.dataset.k, off = () => { b.classList.remove('on'); const n = downs; setTimeout(() => { if (n === downs) { held.delete(id); sync(); } }, Math.max(0, 50 - (performance.now() - at))); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'play') return; b.setPointerCapture(e.pointerId); at = performance.now(); downs++; held.set(id, b.dataset.k as keyof Input); b.classList.add('on'); sync(); });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, off); b.addEventListener('contextmenu', e => e.preventDefault());
 });
 addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());

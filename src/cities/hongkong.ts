@@ -7,7 +7,7 @@ export function hongKong() {
     { theme: 'street', x0: 0, x1: 113, name: 'Mong Kok', zh: '旺角' },
     { theme: 'harbour', x0: 113, x1: 206, name: 'Victoria Harbour', zh: '維多利亞港' },
     { theme: 'peak', x0: 206, x1: 340, name: 'The Peak', zh: '山頂' },
-    { theme: 'metro', x0: 345, x1: 385, name: 'Underground', zh: '地鐵' },
+    { theme: 'metro', x0: 345, x1: 385, name: 'Mong Kok Station', zh: '旺角站' },
   ];
 
   // ---------- 1. Mong Kok ----------

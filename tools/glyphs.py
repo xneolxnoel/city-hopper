@@ -2,7 +2,7 @@
 Usage: glyphs.py <zh_hk font> <ja font>. Shared characters keep their Hong Kong form."""
 import json, sys
 from PIL import Image, ImageDraw, ImageFont
-HK = '香港旺角地鐵茶餐廳麻雀館大押燒味涼藥房金行冰室酒樓海山頂維多利亞出口魚蛋撻奶渡輪電車粥麵士多押當'
+HK = '香港旺角地鐵茶餐廳麻雀館大押燒味涼藥房金行冰室酒樓海山頂維多利亞出口魚蛋撻奶渡輪電車粥麵士多押當站MongKkExit'
 JA = '東京浅草渋谷下鉄銀座線タワー福寿司焼鳥薬局喫書店居屋天丼団子煎餅甘ラメンカオケ雷門湯'
 out = {}
 for path, text in ((sys.argv[1], HK), (sys.argv[2], JA)):

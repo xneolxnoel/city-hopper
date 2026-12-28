@@ -1,4 +1,4 @@
-import { canvas, disc, Rect, rng, zh } from './px';
+import { canvas, disc, latin, Rect, rng, zh } from './px';
 import { ZoneTheme } from '../sim/types';
 import { tkBackdrop } from './tokyo';
 
@@ -87,8 +87,21 @@ export function backdrop(t: ZoneTheme): Layer[] {
     { key: 'tr2', c: canvas(W, 150, r => { const q = rng(12); for (let x = -10; x < W; x += 15) { const y = 22 + Math.sin(x / 63.66) * 10 + q() * 10, c = q() > 0.5 ? '#173f43' : '#1b4a48'; disc(r, x + 6, y, 12, c); r(x - 8, y, 30, 150, '#143739'); } for (let i = 0; i < 60; i++) disc(r, q() * W, 44 + q() * 90, 6, '#17403f'); }), speed: 0.35, y: 156 },
   ];
   if (t !== 'metro') return tkBackdrop(t);
-  return [
-    { key: 'mt', c: canvas(400, H, (r, g) => { r(0, 0, 400, H, '#cfd6d0'); for (let y = 0; y < H; y += 8) for (let x = 0; x < 400; x += 8) r(x, y, 7, 7, (x * 7 + y * 13) % 5 === 0 ? '#b9d8d0' : '#c6d3cc'); r(0, 40, 400, 26, '#1f3f8a'); for (const x of [30, 230]) { zh(r, '香港', x, 41, '#fff', false, 2); }
-      r(0, 78, 400, 116, '#59657a'); for (let x = 0; x < 400; x += 50) { r(x + 3, 84, 44, 110, '#a9cdd6'); r(x + 3, 84, 44, 6, '#dbeef0'); r(x + 24, 84, 2, 110, '#59657a'); r(x + 8, 98, 12, 34, '#c8e2e6'); r(x + 30, 98, 12, 34, '#c8e2e6'); } g.fillStyle = '#d6dfdc80'; g.fillRect(0, 0, 400, H); }), speed: 0.5, y: 0 },
-  ];
+  return [{ key: 'mt', c: mongKokStation(), speed: 0.5, y: 0 }];
+}
+/** Mong Kok station: red mosaic walls, grey pillars, bilingual name signs and glass platform doors. */
+function mongKokStation() {
+  return canvas(400, H, (r, g) => {
+    const q = rng(27), reds = ['#c23a2c', '#b93226', '#cb4636', '#ae2c22'];
+    r(0, 0, 400, H, '#d8a49a'); for (let y = 0; y < H; y += 5) for (let x = 0; x < 400; x += 5) r(x, y, 4, 4, reds[Math.floor(q() * 4)]);
+    // Station name set straight on the tiles
+    zh(r, '旺角', 38, 38, '#ffffff', false, 3); latin(r, 'Mong', 124, 34, '#ffffff', 2); latin(r, 'Kok', 124, 56, '#ffffff', 2);
+    // Platform doors: silver frames and glass, train windows glimpsed behind
+    r(212, 48, 152, 146, '#aeb4ba'); r(212, 48, 152, 22, '#3c4048'); zh(r, '旺角', 220, 53, '#ffffff'); latin(r, 'Mong', 250, 53, '#ffffff'); latin(r, 'Kok', 282, 53, '#ffffff');
+    for (let k = 0; k < 5; k++) { if (k < 4) r(316 + k * 10, 58, 7, 2, '#ff6a52'); r(312 + k * 10, 57, 4, 4, k === 2 ? '#ffd23c' : '#ffffff'); } // line map, this stop lit
+    for (let k = 0; k < 4; k++) { const x = 215 + k * 37; r(x, 74, 34, 120, '#b9d3d8'); r(x + 5, 92, 24, 34, '#e8eef0'); r(x + 7, 94, 20, 30, '#7f98a6'); if (k % 2) { r(x + 16, 74, 2, 120, '#8c949c'); r(x + 12, 128, 3, 9, '#d8432f'); r(x + 19, 128, 3, 9, '#d8432f'); } else for (let j = 0; j < 14; j++) r(x + j, 150 - j, 4, 1, '#d6e6e8'); }
+    // Grey pillars with the name running down
+    for (const x of [184, 372]) { r(x, 0, 22, H, '#8f9398'); r(x, 0, 4, H, '#a9adb1'); r(x + 3, 84, 16, 34, '#3c4048'); zh(r, '旺角', x + 5, 87, '#ffffff', true); }
+    g.fillStyle = '#efe4de74'; g.fillRect(0, 0, 400, H); // pale, so only real platforms stand out
+  });
 }

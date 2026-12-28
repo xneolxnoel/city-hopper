@@ -22,6 +22,8 @@ export function zh(r: Rect, text: string, x: number, y: number, c: string, verti
     rows.forEach((bits, yy) => { for (let xx = 0; xx < 12; xx++) if (bits >> xx & 1) r(ox + xx * scale, oy + yy * scale, scale, scale, c); });
   });
 }
+/** Latin lettering from the same pixel font, 7px per letter. */
+export function latin(r: Rect, text: string, x: number, y: number, c: string, scale = 1) { [...text].forEach((ch, i) => zh(r, ch, x + i * 7 * scale, y, c, false, scale)); }
 export function rng(seed: number) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
 export function disc(r: Rect, cx: number, cy: number, rad: number, c: string) {
   for (let y = -rad; y <= rad; y++) { const w = Math.floor(Math.sqrt(rad * rad - y * y + rad * 0.6)); r(cx - w, cy + y, w * 2 + 1, 1, c); }

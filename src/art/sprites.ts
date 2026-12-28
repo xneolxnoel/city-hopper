@@ -1,4 +1,4 @@
-import { canvas, disc, INK, Rect, rng, zh } from './px';
+import { canvas, disc, INK, latin, Rect, rng, zh } from './px';
 import { Visual, ZoneTheme } from '../sim/types';
 import { tkDecor, tkSprite, tkVehicle, tkVisual } from './tokyo';
 
@@ -91,7 +91,7 @@ export const TILE = { crate: 64, water0: 65, water1: 66, deep: 67, road: 68, roa
 export const THEMES: ZoneTheme[] = ['street', 'harbour', 'peak', 'metro', 'asakusa', 'shibuya', 'tower', 'subway'];
 export function tileset() {
   return canvas(16 * 72, 16, r => {
-    const pal: Record<ZoneTheme, string[]> = { street: ['#d9cdb8', '#b9a98f', '#8c7d72', '#75675f', '#5f534f'], harbour: ['#d8b27a', '#a9793f', '#80552f', '#6e4729', '#553620'], peak: ['#7fcf5c', '#469a4a', '#8a6a4d', '#75573f', '#5c4334'], metro: ['#f0ead8', '#d2343c', '#8f98a8', '#7c8596', '#666e80'], asakusa: ['#e6dfd0', '#c2b8a6', '#a59c94', '#8f8780', '#756e6a'], shibuya: ['#d6dbe6', '#aab2c6', '#7d7f98', '#6d6f88', '#575a74'], tower: ['#dfe6f2', '#9aa6c4', '#39436c', '#323b62', '#2a3256'], subway: ['#f4efe0', '#e08a2c', '#9a9ca2', '#878a92', '#6e7179'] };
+    const pal: Record<ZoneTheme, string[]> = { street: ['#d9cdb8', '#b9a98f', '#8c7d72', '#75675f', '#5f534f'], harbour: ['#d8b27a', '#a9793f', '#80552f', '#6e4729', '#553620'], peak: ['#7fcf5c', '#469a4a', '#8a6a4d', '#75573f', '#5c4334'], metro: ['#f0ead8', '#d2343c', '#a39092', '#948184', '#7a686d'], asakusa: ['#e6dfd0', '#c2b8a6', '#a59c94', '#8f8780', '#756e6a'], shibuya: ['#d6dbe6', '#aab2c6', '#7d7f98', '#6d6f88', '#575a74'], tower: ['#dfe6f2', '#9aa6c4', '#39436c', '#323b62', '#2a3256'], subway: ['#f4efe0', '#e08a2c', '#9a9ca2', '#878a92', '#6e7179'] };
     THEMES.forEach((th, ti) => {
       const [a, b, c, d, e] = pal[th], rand = rng(ti * 77 + 5);
       for (let v = 0; v < 4; v++) {
@@ -184,7 +184,7 @@ export function decor(key: string, city = ''): HTMLCanvasElement {
     case 'tree': return canvas(48, 66, r => { r(21, 36, 6, 30, '#5b4030'); r(16, 60, 4, 6, '#5b4030'); r(28, 58, 4, 8, '#5b4030'); disc(r, 23, 20, 17, '#1f6b4a'); disc(r, 11, 30, 10, '#1f6b4a'); disc(r, 36, 29, 10, '#1f6b4a'); disc(r, 20, 15, 11, '#2f8a55'); disc(r, 35, 25, 6, '#2f8a55'); disc(r, 10, 27, 6, '#2f8a55'); disc(r, 17, 11, 5, '#58b25e'); });
     case 'terminus': return canvas(96, 66, r => { r(0, 14, 96, 6, '#7a1720'); r(6, 8, 84, 6, '#b3282f'); r(6, 20, 5, 46, '#ead9b4'); r(85, 20, 5, 46, '#ead9b4'); r(45, 20, 5, 46, '#ead9b4'); r(11, 34, 74, 32, '#3c2a35'); r(15, 38, 26, 20, '#ffdf9a'); r(54, 38, 26, 20, '#ffdf9a'); r(30, 0, 36, 16, '#f7f1dc'); zh(r, '山頂', 35, 2, '#b3282f'); });
     case 'bench': return canvas(40, 14, r => { r(0, 5, 40, 3, '#aab9bd'); r(4, 8, 3, 6, '#a0afb4'); r(33, 8, 3, 6, '#a0afb4'); });
-    case 'escalator': return canvas(80, 84, (r, g) => { r(30, 0, 42, 84, '#7f8ba0'); for (let i = 0; i < 12; i++) { if (i < 9) r(30 + i * 4, 78 - i * 6, 42 - i * 4, 6, i % 2 ? '#949fb3' : '#8b96ab'); } r(34, 4, 34, 14, '#1f3f8a'); zh(r, '出口', 38, 5, '#ffd23c'); g.globalCompositeOperation = 'source-atop'; r(0, 0, 80, 84, '#d6dfdc70'); });
+    case 'escalator': return canvas(80, 84, (r, g) => { r(30, 0, 42, 84, '#7f8ba0'); for (let i = 0; i < 12; i++) { if (i < 9) r(30 + i * 4, 78 - i * 6, 42 - i * 4, 6, i % 2 ? '#949fb3' : '#8b96ab'); } if (city === 'tokyo') { r(34, 4, 34, 14, '#1f3f8a'); zh(r, '出口', 38, 5, '#ffd23c'); } else { r(32, 3, 38, 28, '#3c4048'); zh(r, '出口', 38, 4, '#ffffff'); latin(r, 'Exit', 38, 17, '#ffffff'); } g.globalCompositeOperation = 'source-atop'; r(0, 0, 80, 84, '#d6dfdc70'); });
     default: return canvas(132, 104, r => { // Peak lookout: a raised crescent on legs
       for (const x of [30, 48, 78, 96]) r(x, 56, 7, 48, '#aab4c8'); r(50, 58, 32, 46, '#5b6a8c'); r(55, 64, 22, 14, '#ffe08a'); r(58, 82, 16, 22, '#ffd98a'); r(65, 82, 2, 22, '#5b6a8c');
       for (let y = 0; y < 34; y++) { const k = Math.sqrt(1 - (y / 34) ** 2), w = 26 + k * 38; r(66 - w, 24 + y, w * 2, 1, y < 4 ? '#eef3fb' : '#c3cde0'); }
