@@ -10,8 +10,8 @@ export const T = { EMPTY: 0, GROUND: 1, BRICK: 2, PACKET: 3, USED: 4, CRATE: 5, 
 export type ItemKind = 'tart' | 'tea' | 'fishball' | 'postcard';
 export type BlockContent = 'coin' | 'tart' | 'tea' | 'fishball';
 export type EnemyKind = 'pigeon' | 'kite' | 'basket' | 'trolley';
-export type VehicleKind = 'tram' | 'minibus' | 'ferry' | 'junk' | 'sampan' | 'peaktram' | 'yakata' | 'bus' | 'taxi' | 'train' | 'metro' | 'gondola';
-export type ZoneTheme = 'street' | 'harbour' | 'peak' | 'metro' | 'asakusa' | 'shibuya' | 'tower' | 'subway';
+export type VehicleKind = 'tram' | 'minibus' | 'ferry' | 'junk' | 'sampan' | 'peaktram' | 'yakata' | 'bus' | 'taxi' | 'train' | 'metro' | 'gondola' | 'nyferry' | 'cab' | 'citybus' | 'tourbus' | 'nytrain';
+export type ZoneTheme = 'street' | 'harbour' | 'peak' | 'metro' | 'asakusa' | 'shibuya' | 'tower' | 'subway' | 'brooklyn' | 'times' | 'empire' | 'clark';
 
 export interface PlatformDef {
   kind: VehicleKind; x: number; y: number; w: number;
@@ -19,7 +19,7 @@ export interface PlatformDef {
   mode: 'loop' | 'sink' | 'ride';
   dx: number; dy: number; period: number; phase: number;
 }
-export interface Visual { kind: 'sign' | 'bamboo' | 'torii' | 'buoy'; col: number; row: number; w: number; text?: string; color?: string; }
+export interface Visual { kind: 'sign' | 'bamboo' | 'torii' | 'shed' | 'buoy'; col: number; row: number; w: number; text?: string; color?: string; }
 export interface Decor { key: string; x: number; y: number; }
 export interface Zone { theme: ZoneTheme; x0: number; x1: number; name: string; zh: string; }
 export interface Warp { x: number; w: number; y: number; toX: number; toY: number; auto: boolean; }

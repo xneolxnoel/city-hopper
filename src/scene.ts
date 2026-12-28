@@ -35,11 +35,11 @@ export class GameScene extends Phaser.Scene {
     this.city = this.load2();
     this.cameras.main.setOrigin(0, 0).setZoom(SCALE).setRoundPixels(true);
     for (const big of [false, true]) for (const p of S.POSES) this.tex(`hero-${big ? 1 : 0}-${p}`, () => S.hero(big, p));
-    for (const k of ['pigeon', 'kite', 'basket', 'trolley', 'tanuki', 'crow', 'daruma', 'robot']) for (let f = 0; f < 4; f++) this.tex(`${k}-${f}`, () => S.enemy(k, f));
-    for (const k of ['tart', 'tea', 'fishball', 'ball', 'postcard', 'onigiri', 'matcha', 'dango', 'dangoball', 'postcardT', 'fuku', 'fuku2']) this.tex(k, () => S.item(k));
+    for (const k of ['pigeon', 'kite', 'basket', 'trolley', 'tanuki', 'crow', 'daruma', 'robot', 'rat', 'gull', 'trash', 'cart']) for (let f = 0; f < 4; f++) this.tex(`${k}-${f}`, () => S.enemy(k, f));
+    for (const k of ['tart', 'tea', 'fishball', 'ball', 'postcard', 'onigiri', 'matcha', 'dango', 'dangoball', 'postcardT', 'fuku', 'fuku2', 'pizza', 'coffee', 'bagel', 'minibagel', 'postcardN', 'apple', 'apple2']) this.tex(k, () => S.item(k));
     for (let f = 0; f < 4; f++) this.tex(`coin-${f}`, () => S.item('coin', f));
     for (const k of ['brick', 'packet', 'packet2', 'used', 'shard'] as const) this.tex(k, () => S.block(k));
-    this.tex('lantern0', () => S.lantern(false)); this.tex('lantern1', () => S.lantern(true)); this.tex('flag', S.flag); this.tex('tiles', S.tileset);
+    this.tex('lantern0', () => S.lantern(false)); this.tex('lantern1', () => S.lantern(true)); this.tex('signal0', () => S.enemy('signal', 0)); this.tex('signal1', () => S.enemy('signal', 1)); this.tex('flag', S.flag); this.tex('tiles', S.tileset);
     for (const [k, c] of [['white', '#ffffff'], ['spray', '#a8ecec'], ['dust', '#e8dcc8']]) this.tex(k, () => { const e = document.createElement('canvas'); e.width = e.height = 2; const g = e.getContext('2d')!; g.fillStyle = c; g.fillRect(0, 0, 2, 2); return e; });
     this.backdrops();
     this.newWorld(); this.hooks.zone(this.zone!);
@@ -61,8 +61,8 @@ export class GameScene extends Phaser.Scene {
       if (t === T.BRICK || t === T.PACKET || t === T.CRATE) this.halos.set(`${x},${y}`, keep(this.add.rectangle(x * 16 + 8, y * 16 + 8, 20, 20, 0x1b1a2e).setDepth(-1)));
       if (t === T.BRICK || t === T.PACKET || t === T.COIN) this.cells.set(`${x},${y}`, keep(this.add.image(x * 16 + 8, y * 16 + 8, t === T.BRICK ? 'brick' : t === T.PACKET ? this.skin('packet') : 'coin-0').setDepth(2)));
     }
-    c.visuals.forEach((v, i) => !this.attract && keep(this.add.image(v.col * 16 - (v.kind === 'buoy' ? 1 : 2), v.row * 16, this.tex(`v-${c.id}-${i}`, () => S.visual(v))).setOrigin(0, 0).setDepth(v.kind === 'bamboo' || v.kind === 'torii' ? -5 : 1)));
-    c.checkpoints.forEach((p, i) => this.lanterns.push(keep(this.add.image(p.x, p.y, i <= this.world.s.checkpoint ? 'lantern1' : 'lantern0').setOrigin(0.5, 1).setDepth(-4).setVisible(this.world.usesCheckpoint(i)))));
+    c.visuals.forEach((v, i) => !this.attract && keep(this.add.image(v.col * 16 - (v.kind === 'buoy' ? 1 : 2), v.row * 16, this.tex(`v-${c.id}-${i}`, () => S.visual(v))).setOrigin(0, 0).setDepth(v.kind === 'bamboo' || v.kind === 'torii' || v.kind === 'shed' ? -5 : 1)));
+    c.checkpoints.forEach((p, i) => this.lanterns.push(keep(this.add.image(p.x, p.y, i <= this.world.s.checkpoint ? this.skin('lantern1') : this.skin('lantern0')).setOrigin(0.5, 1).setDepth(-4).setVisible(this.world.usesCheckpoint(i)))));
     // Surface of the street, water or hillside in each column; -1 over an open drop.
     this.floors = Array.from({ length: c.cols }, (_, x) => { let y = ROWS; while (y > 0 && [T.GROUND, T.WATER, T.ROAD].includes(c.grid[(y - 1) * c.cols + x] as 1)) y--; return y === ROWS ? -1 : y * TS; });
     const g = c.goal; keep(this.add.rectangle(g.x + 1, g.top, 3, g.base - g.top, 0xe8ecf4).setOrigin(0, 0).setDepth(1)); keep(this.add.rectangle(g.x + 4, g.top, 1, g.base - g.top, 0x7f8aa6).setOrigin(0, 0).setDepth(1));
@@ -108,7 +108,7 @@ export class GameScene extends Phaser.Scene {
     if (e.t === 'land') this.burst('dust', e.x, e.y - 1, 4, 34, 60, 0.2);
     if (e.t === 'stomp' || e.t === 'kick' || e.t === 'puff') this.burst('white', e.x, e.y + 4, 6, 70, 200, 0.3);
     if (e.t === 'power' || e.t === 'postcard') this.burst('white', e.x + 8, e.y + 8, 10, 90, 0, 0);
-    if (e.t === 'checkpoint') { this.lanterns.forEach((l, i) => i <= this.world.s.checkpoint && l.setTexture('lantern1')); this.hooks.popup('Checkpoint', (e.x - this.cameras.main.scrollX) / VIEW_W, 0.55); }
+    if (e.t === 'checkpoint') { this.lanterns.forEach((l, i) => i <= this.world.s.checkpoint && l.setTexture(this.skin('lantern1'))); this.hooks.popup('Checkpoint', (e.x - this.cameras.main.scrollX) / VIEW_W, 0.55); }
     if (e.t === 'arrive') this.snap = true;
     if (e.t === 'die' || e.t === 'flag') q.stop();
     if (e.t === 'break' && !this.calm) this.cameras.main.shake(70, 0.002);
@@ -146,7 +146,7 @@ export class GameScene extends Phaser.Scene {
     // Entities
     const live = new Set<number>();
     const put = (id: number, key: string, ex: number, ey: number, ox: number, oy: number, depth: number, flip = false, fy = false) => { live.add(id); let o = this.ents.get(id); if (!o) { o = this.add.image(0, 0, key); this.ents.set(id, o); this.worldObjs.push(o); } o.setTexture(key).setOrigin(ox, oy).setPosition(ex, ey).setDepth(depth).setFlipX(flip).setFlipY(fy); return o; };
-    for (const f of s.platforms) { const k = `ve-${f.kind}-${f.w}`; if (!this.textures.exists(k)) { const v = S.vehicle(f.kind, f.w); this.textures.addCanvas(k, v.c); this.registry.set(k, v.oy); } put(f.id, k, L(f.px, f.x), L(f.py, f.y) - this.registry.get(k), 0, 0, f.kind === 'peaktram' ? 3 : ['tram', 'minibus', 'bus', 'taxi', 'train', 'metro'].includes(f.kind) ? 1 : -2); }
+    for (const f of s.platforms) { const k = `ve-${f.kind}-${f.w}`; if (!this.textures.exists(k)) { const v = S.vehicle(f.kind, f.w); this.textures.addCanvas(k, v.c); this.registry.set(k, v.oy); } put(f.id, k, L(f.px, f.x), L(f.py, f.y) - this.registry.get(k), 0, 0, f.kind === 'peaktram' ? 3 : ['tram', 'minibus', 'bus', 'taxi', 'train', 'metro', 'cab', 'citybus', 'tourbus', 'nytrain'].includes(f.kind) ? 1 : -2); }
     if (!this.attract) for (const e of s.enemies) {
       const fr = e.state === 'squashed' ? 2 : e.kind === 'basket' && e.state !== 'walk' && e.state !== 'idle' ? (e.state === 'roll' ? 2 + Math.floor(now / 4) % 2 : 2) : Math.floor(now / (e.kind === 'trolley' ? 5 : 9)) % 2;
       const wob = e.state === 'closed' && e.t > 4.5 ? Math.sin(now) : 0;

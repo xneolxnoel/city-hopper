@@ -1,6 +1,7 @@
 import { canvas, disc, latin, Rect, rng, zh } from './px';
 import { ZoneTheme } from '../sim/types';
 import { tkBackdrop } from './tokyo';
+import { nyBackdrop } from './newyork';
 
 export interface Layer { key: string; c: HTMLCanvasElement; speed: number; y: number; drift?: number; }
 const W = 800, H = 224;
@@ -86,6 +87,7 @@ export function backdrop(t: ZoneTheme): Layer[] {
     { key: 'is2', c: island({ hill: '#1f3558', far: '#29426a', a: '#233a66', b: '#1c4a6c', lit: '#ffd27a', edge: '#6fd0d8', water: ['#1d3c62', '#1a3557', '#172e4d', '#142843'] }, 160, 260), speed: 0.1, y: 0 },
     { key: 'tr2', c: canvas(W, 150, r => { const q = rng(12); for (let x = -10; x < W; x += 15) { const y = 22 + Math.sin(x / 63.66) * 10 + q() * 10, c = q() > 0.5 ? '#173f43' : '#1b4a48'; disc(r, x + 6, y, 12, c); r(x - 8, y, 30, 150, '#143739'); } for (let i = 0; i < 60; i++) disc(r, q() * W, 44 + q() * 90, 6, '#17403f'); }), speed: 0.35, y: 156 },
   ];
+  if (t === 'brooklyn' || t === 'times' || t === 'empire' || t === 'clark') return nyBackdrop(t);
   if (t !== 'metro') return tkBackdrop(t);
   return [{ key: 'mt', c: mongKokStation(), speed: 0.5, y: 0 }];
 }

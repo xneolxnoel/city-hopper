@@ -14,11 +14,15 @@ export function canvas(w: number, h: number, draw: (r: Rect, g: Ctx) => void, ou
   }
   return c;
 }
-/** Draws Chinese lettering, 12px per character. */
+/** Pixels from one character to the next: 7 for Latin, 13 for Chinese and Japanese. */
+const step = (ch: string) => ch.charCodeAt(0) < 128 ? 7 : 13;
+export const textW = (t: string) => [...t].reduce((n, ch) => n + step(ch), -1);
+/** Draws sign lettering, 12px tall. */
 export function zh(r: Rect, text: string, x: number, y: number, c: string, vertical = false, scale = 1) {
+  let across = 0;
   [...text].forEach((ch, i) => {
-    const rows = (glyphs as Record<string, number[]>)[ch]; if (!rows) return;
-    const ox = x + (vertical ? 0 : i * 13 * scale), oy = y + (vertical ? i * 14 * scale : 0);
+    const rows = (glyphs as Record<string, number[]>)[ch], ox = x + (vertical ? 0 : across * scale); across += step(ch); if (!rows) return;
+    const oy = y + (vertical ? i * 14 * scale : 0);
     rows.forEach((bits, yy) => { for (let xx = 0; xx < 12; xx++) if (bits >> xx & 1) r(ox + xx * scale, oy + yy * scale, scale, scale, c); });
   });
 }

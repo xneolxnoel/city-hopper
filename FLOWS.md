@@ -29,3 +29,8 @@
 - Title lists arrows and WASD; A and D move, W jumps, S enters the station.
 # Change: Mong Kok station
 - Hong Kong underground: red mosaic wall, 旺角 / Mong Kok signs, line map, glass doors, grey pillars; nameplate reads Mong Kok Station. Nothing in the backdrop has a dark outline or light top edge. A very quick tap on Run still throws.
+
+# Change: New York and the up arrow
+- Title lists ↑, W and Space for jump. City choice now includes New York; Next runs Hong Kong, Tokyo, New York, then Hong Kong again.
+- New York: Brooklyn, Times Square, Empire State Building plates, each with its own tune. SUBWAY entrance: Down, ride the silver train, exit comes out in Times Square.
+- Postcard totals follow the city (3 in Hong Kong, 4 in Tokyo and New York).

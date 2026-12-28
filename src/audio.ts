@@ -1,17 +1,18 @@
 /* All sound is synthesised here: the tunes in music.ts plus effects. */
-import { Note, parse, Tune, TUNES } from './music';
+import { DEG, Note, parse, Tune, TUNES } from './music';
 const N = (m: number) => 440 * 2 ** ((m - 69) / 12);
-type Ready = Tune & { list: Note[]; total: number; bass: number[] };
+type Ready = Tune & { list: Note[]; total: number; bass: number[]; span: number };
 const cache: Record<string, Ready> = {};
 function ready(k: string): Ready {
   if (cache[k]) return cache[k];
-  const t = TUNES[k], { notes, total } = parse(t), bass: number[] = [];
+  const t = TUNES[k], { notes, total } = parse(t), bass: number[] = [], span = t.bar === 12 ? 12 : 8, roots = t.roots?.split(' ');
   // Two bass notes a bar, following the melody between do, la and sol.
-  for (let at = 0; at < total; at += 8) {
+  for (let at = 0; at < total; at += span) {
+    const k = roots?.[at / span]; if (k) { const d = DEG[+k.replace('#', '')] + (k[0] === '#' ? 1 : 0); bass.push(t.key + (d > 5 ? d - 12 : d) - 24 + (t.key < 65 ? 12 : 0)); continue; }
     const n = [...notes].reverse().find(q => q.at <= at + 1) ?? notes[0], d = (((n.midi - t.key) % 12) + 12) % 12;
     bass.push(t.minor ? (d === 4 || d === 11 ? t.key - 8 : d === 5 || d === 2 ? t.key - 7 : t.key - 3) - 24 + (t.key < 65 ? 12 : 0) : (d === 9 ? t.key - 3 : d === 2 || d === 7 || d === 11 ? t.key - 5 : t.key) - 24 + (t.key < 65 ? 12 : 0));
   }
-  return cache[k] = { ...t, list: notes, total, bass };
+  return cache[k] = { ...t, list: notes, total, bass, span };
 }
 
 export class Sound {
@@ -41,14 +42,16 @@ export class Sound {
     while (this.next < this.ctx.currentTime + ahead) {
       const at = this.step % s.total, t = this.next, beat = at % s.bar;
       for (const n of s.list) if (n.at === at) this.voice(s.lead, N(n.midi), t, n.len * dt);
-      if (at % 8 === 0) this.note(N(s.bass[at / 8]), t, dt * 7, 'triangle', 0.3, m);
-      if (at % 8 === 4) this.note(N(s.bass[(at - 4) / 8] + 12), t, dt * 3, 'triangle', 0.13, m);
+      const root = s.bass[Math.floor(at / s.span)], on = at % s.span;
+      if (on === 0) this.note(N(root), t, dt * (s.span - 1), 'triangle', 0.3, m);
+      if (s.span === 12) { if (on === 4 || on === 8) { this.note(N(root + 12), t, dt * 3, 'triangle', 0.13, m); this.note(N(root + 19), t, dt * 3, 'triangle', 0.08, m); } }
+      else if (on === 4) this.note(N(root + 12), t, dt * 3, 'triangle', 0.13, m);
       if (s.drums === 'march' || s.drums === 'taiko') {
         if (at % 8 === 0) this.note(105, t, 0.2, 'sine', 0.55, m, 48);
         if (beat === 12 || beat === 14) this.note(130, t, 0.12, 'sine', 0.32, m, 65);
         if (at % 4 === 0) this.block(t, beat === 0 ? 0.1 : 0.06);
         if (at % 64 === 0 && s.drums === 'march') this.gong(t);
-      } else if (at % 4 === 0 && (s.drums === 'light' || beat === 0 || beat === 8)) this.block(t, beat === 0 ? 0.09 : 0.05);
+      } else if (at % 4 === 0 && (s.drums === 'light' && s.span === 8 || beat === 0 || beat === 8 && s.span === 8)) this.block(t, beat === 0 ? 0.09 : 0.05);
       this.step++; this.next += dt;
     }
   }

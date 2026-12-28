@@ -32,4 +32,4 @@ for (; steps < 2200 && front.length && !done; steps++) {
 if (!done) { console.log('NOT FINISHED, furthest tile', Math.max(...front.map(f => f.x), best) / 16); process.exit(1); }
 const path: number[] = []; for (let n: N | null = done; n && n.a >= 0; n = n.prev) path.unshift(n.a);
 writeFileSync(`tools/route-${cityId}-${level}.json`, JSON.stringify({ hold: HOLD, acts: ACTS, path }));
-console.log(cityId, level, 'FINISHED in', (path.length * HOLD / 60).toFixed(1), 's; no damage taken needed');
+console.log(cityId, level, 'FINISHED in', (path.length * HOLD / 60).toFixed(1), 's');
