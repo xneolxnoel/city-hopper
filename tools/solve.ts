@@ -1,5 +1,5 @@
 /* Proves a level (or its underground) is finishable by searching real button inputs through the real game rules.
-   Usage: solve.ts <easy|normal|hard> <city> [bonus|nosteam] */
+   Usage: solve.ts <easy|normal|hard> <city> [bonus|nosteam] [climb]   (climb: head for the top instead of the right, for stations you go up through) */
 import { World } from '../src/sim/world';
 import { CITIES } from '../src/cities';
 import { Input } from '../src/sim/types';
@@ -26,7 +26,7 @@ for (; steps < 1500 && front.length && !done; steps++) {
     const key = [p.x >> 3, p.y >> 3, Math.round(p.vx / 50), Math.round(p.vy / 90), p.big, s.tick % 420 / 30 | 0].join();
     if (seen.has(key)) continue; if (!fresh.has(key)) { fresh.add(key); next.push({ ...c, key } as N); }
   }
-  next.sort((a, b) => b.x - a.x);
+  next.sort((a, b) => process.argv[5] === 'climb' ? a.s.p.y - b.s.p.y : b.x - a.x);
   // Keep the leaders, plus a few states from every patch of the map so climbs and waits stay possible.
   const patch: Record<string, number> = {}, lead = next.slice(0, bonus ? 10 : 40), rest = next.slice(lead.length).filter(c => { const k = `${c.x >> 5},${c.s.p.y >> 5}`; return (patch[k] = (patch[k] ?? 0) + 1) <= 2; });
   front = lead.concat(rest.slice(0, bonus ? 500 : 90)); for (const c of front) seen.add(c.key!);

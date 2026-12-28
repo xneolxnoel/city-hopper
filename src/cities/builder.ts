@@ -28,9 +28,23 @@ export class CityBuilder {
   room(x0: number, x1: number, roof: number) { this.ground(x0 - 2, x1 + 2); for (let y = 0; y < ROWS; y++) for (let x = x0 - 2; x <= x1 + 2; x++) if (y <= roof || x < x0 || x > x1) this.set(x, y, T.GROUND); }
   enemy(kind: EnemyKind, x: number, h = 0) { this.d.enemies.push({ kind, x: x * TS, y: (G - h) * TS }); }
   /** `top` is the height of the surface you stand on, in tiles above the street. */
-  vehicle(kind: VehicleKind, x: number, w: number, top: number, o: { mode?: 'loop' | 'sink' | 'ride'; dx?: number; dy?: number; period?: number; phase?: number } = {}) {
+  vehicle(kind: VehicleKind, x: number, w: number, top: number, o: { mode?: 'loop' | 'sink' | 'ride' | 'wheel'; dx?: number; dy?: number; period?: number; phase?: number } = {}) {
     this.d.platforms.push({ kind, x: x * TS, y: (G - top) * TS, w: w * TS, mode: o.mode ?? 'loop', dx: (o.dx ?? 0) * TS, dy: -(o.dy ?? 0) * TS, period: o.period ?? 5, phase: o.phase ?? 0 });
   }
+  /** A turning wheel: `n` platforms `w` wide circle clockwise around column `cx`, `r` tiles out, each `period` seconds. The pale rim is scenery. */
+  wheel(kind: VehicleKind, cx: number, h: number, r: number, n: number, w: number, period: number) {
+    this.decor(`ring${r * TS}`, cx - r - 0.5, h - r - 0.5);
+    for (let i = 0; i < n; i++) this.vehicle(kind, cx - w / 2, w, h, { mode: 'wheel', dx: r, period, phase: i / n });
+  }
+  /** Dancing dragon: joined platforms, tail to head, that rise and fall in a travelling wave. */
+  dragon(x: number, n: number, top: number, dy: number, period: number, dx = 0) {
+    for (let i = 0; i < n; i++) this.vehicle(i ? i === n - 1 ? 'dragonhead' : 'dragon' : 'dragontail', x + i * 3, 3, top, { dx, dy, period, phase: 1 - (i * 0.11) % 1 });
+  }
+  /** Cracked stones: they drop soon after you stand on them, then come back. Surface is one tile above `h`. */
+  crumble(x0: number, x1: number, h: number) { for (let x = x0; x <= x1; x++) this.set(x, G - 1 - h, T.CRUMBLE); }
+  /** Opens a round space in solid rock, never below the street. */
+  carve(cx: number, h: number, r: number) { for (let x = Math.floor(cx - r); x <= cx + r; x++) for (let y = 0; y < G; y++) if ((x + 0.5 - cx) ** 2 + (G - y - 0.5 - h) ** 2 < r * r) this.set(x, y, T.EMPTY); }
+  open(x0: number, x1: number, h0: number, h1: number) { for (let x = x0; x <= x1; x++) for (let h = h0; h <= h1; h++) this.set(x, G - 1 - h, T.EMPTY); }
   postcard(x: number, h: number) { this.d.items.push({ kind: 'postcard', x: x * TS + 1, y: (G - h) * TS - 1 }); }
   decor(key: string, x: number, h = 0) { this.d.decor.push({ key, x: x * TS, y: (G - h) * TS }); }
   checkpoint(x: number, h = 0, border = false) { this.d.checkpoints.push({ border, x: x * TS, y: (G - h) * TS }); }

@@ -48,3 +48,8 @@
 # Change: Easy lives and city music
 - Easy shows and starts with 5 hearts, 10 lives. Normal and Hard unchanged.
 - Every area plays a tune from its own city; Pause names it, for example "將軍令, The General's Command (drum and bass)".
+
+# Change: London and Beijing
+- Title has five cities on one row (also on a 375px phone). Next runs Hong Kong, Tokyo, New York, London, Beijing, then Hong Kong again. Four postcards in every city.
+- London: Notting Hill, Westminster, Tower Bridge plates. Three wheels turn clockwise; each has a plainer second way (taxi under the carousel, boat under the London Eye, trampoline under the lift wheel). Bridge halves rise and fall. TUBE entrance: Down, three round tunnels, exit comes out in Westminster.
+- Beijing: 胡同, 故宫, 长城 plates. Dragons move in a wave; you can walk along them. Cracked stones fall about half a second after you stand on them and return after about three; every fall there lands on ground with a trampoline or steps back, never a lost life. 地铁 entrance: Down, climb four levels, exit at the top comes out by the palace.

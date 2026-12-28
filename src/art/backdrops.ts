@@ -2,6 +2,8 @@ import { canvas, disc, latin, Rect, rng, zh } from './px';
 import { ZoneTheme } from '../sim/types';
 import { tkBackdrop } from './tokyo';
 import { nyBackdrop } from './newyork';
+import { ldBackdrop } from './london';
+import { bjBackdrop } from './beijing';
 
 export interface Layer { key: string; c: HTMLCanvasElement; speed: number; y: number; drift?: number; }
 const W = 800, H = 224;
@@ -88,6 +90,8 @@ export function backdrop(t: ZoneTheme): Layer[] {
     { key: 'tr2', c: canvas(W, 150, r => { const q = rng(12); for (let x = -10; x < W; x += 15) { const y = 22 + Math.sin(x / 63.66) * 10 + q() * 10, c = q() > 0.5 ? '#173f43' : '#1b4a48'; disc(r, x + 6, y, 12, c); r(x - 8, y, 30, 150, '#143739'); } for (let i = 0; i < 60; i++) disc(r, q() * W, 44 + q() * 90, 6, '#17403f'); }), speed: 0.35, y: 156 },
   ];
   if (t === 'brooklyn' || t === 'times' || t === 'empire' || t === 'clark') return nyBackdrop(t);
+  if (t === 'notting' || t === 'westminster' || t === 'thames' || t === 'tube') return ldBackdrop(t);
+  if (t === 'hutong' || t === 'palace' || t === 'greatwall' || t === 'bjsubway') return bjBackdrop(t);
   if (t !== 'metro') return tkBackdrop(t);
   return [{ key: 'mt', c: mongKokStation(), speed: 0.5, y: 0 }];
 }

@@ -2,6 +2,8 @@ import { canvas, disc, INK, latin, Rect, rng, textW, zh } from './px';
 import { Visual, ZoneTheme } from '../sim/types';
 import { tkDecor, tkSprite, tkVehicle, tkVisual } from './tokyo';
 import { nyDecor, nySprite, nyVehicle, nyVisual } from './newyork';
+import { ldDecor, ldSprite, ldVehicle, ldVisual } from './london';
+import { bjDecor, bjSprite, bjVehicle, bjVisual } from './beijing';
 
 const SKIN = '#f3bd8f', HAIR = '#3a2430', HAT = '#ffd04a', HAT2 = '#e0a020', COAT = '#1fa89a', COAT2 = '#157a78', BAG = '#f07a35', BAG2 = '#b9502a', LEG = '#34406e', SHOE = '#f4f1e6';
 export type Pose = 'idle' | 'run0' | 'run1' | 'run2' | 'jump' | 'skid' | 'throw' | 'dead';
@@ -39,7 +41,7 @@ export function hero(big: boolean, pose: Pose) {
 }
 
 export function enemy(kind: string, frame: number) {
-  const tk = tkSprite(kind, frame) ?? nySprite(kind, frame); if (tk) return tk;
+  const tk = tkSprite(kind, frame) ?? nySprite(kind, frame) ?? ldSprite(kind, frame) ?? bjSprite(kind, frame); if (tk) return tk;
   if (kind === 'pigeon') return canvas(18, 17, r => {
     const s = frame === 2; if (s) { r(2, 12, 14, 3, '#8790a8'); r(3, 11, 5, 2, '#4f9c88'); r(4, 12, 1, 1, '#fff'); r(1, 13, 2, 1, '#f0a03c'); return; }
     r(6, 7, 10, 6, '#8790a8'); r(8, 6, 6, 1, '#a5adc2'); r(14, 8, 3, 3, '#5d6580'); r(8, 9, 6, 2, '#5d6580'); r(9, 11, 5, 1, '#c8cedc');
@@ -67,7 +69,7 @@ export function enemy(kind: string, frame: number) {
 }
 
 export function item(kind: string, frame = 0) {
-  const tk = tkSprite(kind, frame) ?? nySprite(kind, frame); if (tk) return tk;
+  const tk = tkSprite(kind, frame) ?? nySprite(kind, frame) ?? ldSprite(kind, frame) ?? bjSprite(kind, frame); if (tk) return tk;
   if (kind === 'coin') { const w = [10, 7, 3, 7][frame]; return canvas(14, 14, r => { const x = 7 - w / 2; r(x, 3, w, 8, '#f6c945'); if (w > 5) { r(x + 1, 2, w - 2, 10, '#f6c945'); r(x + 2, 4, w - 4, 6, '#fff0a8'); r(6, 5, 2, 4, '#c98a1c'); } else r(x, 2, w, 10, '#ffe27a'); }, '#7a4a12'); }
   return canvas(18, 18, r => {
     if (kind === 'tart') { r(3, 6, 12, 3, '#ffc93c'); r(4, 5, 10, 1, '#ffdd70'); r(6, 6, 4, 1, '#fff3bf'); r(2, 8, 14, 3, '#e0973f'); r(4, 11, 10, 3, '#c57a2c'); for (let i = 0; i < 4; i++) r(4 + i * 3, 9, 1, 5, '#a55f1e'); r(5, 10, 1, 2, INK); r(12, 10, 1, 2, INK); }
@@ -92,27 +94,31 @@ export function block(kind: 'brick' | 'packet' | 'packet2' | 'used' | 'shard') {
 }
 
 /** One 16px-high strip: per theme, 4 top variants, 4 fill variants, plus crate/water/road tiles. */
-export const TILE = { crate: 96, water0: 97, water1: 98, deep: 99, road: 100, road2: 101 };
-export const THEMES: ZoneTheme[] = ['street', 'harbour', 'peak', 'metro', 'asakusa', 'shibuya', 'tower', 'subway', 'brooklyn', 'times', 'empire', 'clark'];
+export const TILE = { crate: 160, water0: 161, water1: 162, deep: 163, road: 164, road2: 165 };
+export const THEMES: ZoneTheme[] = ['street', 'harbour', 'peak', 'metro', 'asakusa', 'shibuya', 'tower', 'subway', 'brooklyn', 'times', 'empire', 'clark', 'notting', 'westminster', 'thames', 'tube', 'hutong', 'palace', 'greatwall', 'bjsubway'];
 export function tileset() {
-  return canvas(16 * 104, 16, r => {
-    const pal: Record<ZoneTheme, string[]> = { street: ['#d9cdb8', '#b9a98f', '#8c7d72', '#75675f', '#5f534f'], harbour: ['#d8b27a', '#a9793f', '#80552f', '#6e4729', '#553620'], peak: ['#7fcf5c', '#469a4a', '#8a6a4d', '#75573f', '#5c4334'], metro: ['#f0ead8', '#d2343c', '#a39092', '#948184', '#7a686d'], asakusa: ['#e6dfd0', '#c2b8a6', '#a59c94', '#8f8780', '#756e6a'], shibuya: ['#d6dbe6', '#aab2c6', '#7d7f98', '#6d6f88', '#575a74'], tower: ['#dfe6f2', '#9aa6c4', '#39436c', '#323b62', '#2a3256'], subway: ['#f4efe0', '#e08a2c', '#9a9ca2', '#878a92', '#6e7179'], brooklyn: ['#dcd3c6', '#b5a898', '#9a8478', '#87736a', '#6d5c56'], times: ['#cfd3e2', '#9ea4bd', '#6f7090', '#606180', '#4b4c68'], empire: ['#f3e3d2', '#c9a994', '#8a5f58', '#7a524e', '#633f40'], clark: ['#f2eee2', '#2f7d5a', '#8f9298', '#7e8188', '#686b72'] };
+  return canvas(16 * 168, 16, r => {
+    const pal: Record<ZoneTheme, string[]> = { street: ['#d9cdb8', '#b9a98f', '#8c7d72', '#75675f', '#5f534f'], harbour: ['#d8b27a', '#a9793f', '#80552f', '#6e4729', '#553620'], peak: ['#7fcf5c', '#469a4a', '#8a6a4d', '#75573f', '#5c4334'], metro: ['#f0ead8', '#d2343c', '#a39092', '#948184', '#7a686d'], asakusa: ['#e6dfd0', '#c2b8a6', '#a59c94', '#8f8780', '#756e6a'], shibuya: ['#d6dbe6', '#aab2c6', '#7d7f98', '#6d6f88', '#575a74'], tower: ['#dfe6f2', '#9aa6c4', '#39436c', '#323b62', '#2a3256'], subway: ['#f4efe0', '#e08a2c', '#9a9ca2', '#878a92', '#6e7179'], brooklyn: ['#dcd3c6', '#b5a898', '#9a8478', '#87736a', '#6d5c56'], times: ['#cfd3e2', '#9ea4bd', '#6f7090', '#606180', '#4b4c68'], empire: ['#f3e3d2', '#c9a994', '#8a5f58', '#7a524e', '#633f40'], clark: ['#f2eee2', '#2f7d5a', '#8f9298', '#7e8188', '#686b72'], notting: ['#e4dcd0', '#bcb0a4', '#9c8c84', '#8a7a74', '#70625e'], westminster: ['#ece2c8', '#c4b490', '#a89878', '#968668', '#7a6c54'], thames: ['#ecdcd4', '#c0aca8', '#8c8090', '#7a7082', '#625a6c'], tube: ['#f4eede', '#4a6cae', '#a4745c', '#946650', '#7c5342'], hutong: ['#dcdedc', '#b0b4b4', '#8f979e', '#7f878f', '#69717a'], palace: ['#fbf6ea', '#d8ccb4', '#b84c40', '#a44038', '#84302e'], greatwall: ['#eee0c0', '#c4b08a', '#a08c6e', '#8e7a5e', '#72604a'], bjsubway: ['#f2f2ec', '#3f69b4', '#9aa4b0', '#8a94a0', '#727c88'] };
     THEMES.forEach((th, ti) => {
       const [a, b, c, d, e] = pal[th], rand = rng(ti * 77 + 5);
       for (let v = 0; v < 4; v++) {
         const x = (ti * 8 + v) * 16, fx = (ti * 8 + v + 4) * 16;
         for (const X of [x, fx]) {
           r(X, 0, 16, 16, c);
-          if (['street', 'metro', 'asakusa', 'shibuya', 'subway', 'brooklyn', 'times', 'clark'].includes(th)) { r(X, 7, 16, 1, e); r(X, 15, 16, 1, e); r(X + (v % 2 ? 4 : 11), 0, 1, 7, e); r(X + (v % 2 ? 12 : 3), 8, 1, 7, e); r(X, 8, 16, 1, d); }
+          if (['street', 'metro', 'asakusa', 'shibuya', 'subway', 'brooklyn', 'times', 'clark', 'notting', 'thames', 'hutong', 'greatwall', 'bjsubway'].includes(th)) { r(X, 7, 16, 1, e); r(X, 15, 16, 1, e); r(X + (v % 2 ? 4 : 11), 0, 1, 7, e); r(X + (v % 2 ? 12 : 3), 8, 1, 7, e); r(X, 8, 16, 1, d); }
           if (th === 'tower') { r(X, 15, 16, 1, e); r(X, 0, 1, 16, d); for (const k of [3, 10]) { const lit = (v + (k > 5 ? 1 : 0) + (X === fx ? 1 : 0)) % 3 === 0; r(X + k, 7, 4, 6, lit ? '#f2c878' : '#4d5a8a'); } }
           if (th === 'empire') { for (let y = 3; y < 16; y += 4) { r(X, y, 16, 1, e); for (let k = y % 8 === 3 ? 2 : 6; k < 16; k += 8) r(X + k, y - 3, 1, 3, e); } if (v % 2 === (X === fx ? 1 : 0)) { r(X + 5, 6, 6, 9, '#f6d9a8'); r(X + 5, 6, 6, 1, e); r(X + 5, 10, 6, 1, e); } }
+          if (th === 'westminster') { r(X, 15, 16, 1, e); for (const k of [2, 10]) { r(X + k, 6, 4, 8, d); r(X + k, 6, 4, 1, e); r(X + k, 6, 1, 8, e); } }
+          if (th === 'palace') { r(X, 15, 16, 1, d); if (v % 2) r(X + 6, 8, 5, 1, d); if (X === fx && v === 2) r(X + 2, 4, 6, 1, d); }
+          if (th === 'tube') for (let i = 0; i < 6; i++) r(X + rand() * 13, rand() * 14, 2 + rand() * 3, 2, rand() > 0.5 ? d : e);
           if (th === 'harbour') { r(X, 5, 16, 1, e); r(X, 11, 16, 1, e); r(X + v * 4, 6, 1, 5, e); r(X + 15, 0, 1, 16, d); }
           if (th === 'peak') for (let i = 0; i < 7; i++) r(X + rand() * 14, rand() * 14, 2 + rand() * 3, 2, rand() > 0.5 ? d : e);
         }
         r(x, 0, 16, 5, a); r(x, 5, 16, 1, INK + '55'); r(x, 4, 16, 1, b);
-        if (th === 'street' || th === 'asakusa' || th === 'shibuya' || th === 'brooklyn' || th === 'times') r(x + 15, 0, 1, 4, b);
+        if (th === 'street' || th === 'asakusa' || th === 'shibuya' || th === 'brooklyn' || th === 'times' || th === 'notting' || th === 'westminster' || th === 'thames' || th === 'hutong') r(x + 15, 0, 1, 4, b);
         if (th === 'harbour') { r(x + 7, 0, 1, 4, b); r(x + 15, 0, 1, 4, b); r(x + 3, 1, 1, 1, '#6e4729'); }
-        if (th === 'metro' || th === 'subway' || th === 'clark') { r(x, 2, 16, 2, '#ffd23c'); r(x + 3, 2, 1, 2, '#c79a12'); r(x + 11, 2, 1, 2, '#c79a12'); r(x, 4, 16, 1, '#8b8f9a'); }
+        if (th === 'metro' || th === 'subway' || th === 'clark' || th === 'tube' || th === 'bjsubway') { r(x, 2, 16, 2, '#ffd23c'); r(x + 3, 2, 1, 2, '#c79a12'); r(x + 11, 2, 1, 2, '#c79a12'); r(x, 4, 16, 1, '#8b8f9a'); }
+        if (th === 'greatwall') { r(x + 7, 0, 1, 4, b); r(x + 14, 0, 1, 4, b); } if (th === 'palace') { r(x, 5, 16, 1, '#8a3430'); for (let k = 0; k < 4; k++) r(x + k * 4, 6, 3, 3, '#e8a838'); }
         if (th === 'peak') { r(x, 3, 16, 2, b); for (let i = 0; i < 5; i++) r(x + ((i * 3 + v) % 16), 5, 2, 1 + ((i + v) % 3), b); r(x + v * 3, 0, 2, 1, '#b6f07e'); }
       }
     });
@@ -127,6 +133,8 @@ export function tileset() {
 export function visual(v: Visual) {
   if (v.kind === 'torii') return tkVisual(v);
   if (v.kind === 'shed') return nyVisual(v);
+  if (v.kind === 'awning' || v.kind === 'walkway') return ldVisual(v);
+  if (v.kind === 'eave' || v.kind === 'goldeave') return bjVisual(v);
   const w = v.w * 16;
   if (v.kind === 'sign') return canvas(w + 4, 26, r => {
     r(2, 0, w, 4, '#e8ecf4'); r(2, 3, w, 1, '#8892a8'); r(4, 4, w - 4, 19, '#20182e'); r(4, 4, w - 4, 1, v.color!); r(4, 22, w - 4, 1, v.color!); r(4, 4, 1, 19, v.color!); r(w - 1, 4, 1, 19, v.color!);
@@ -140,7 +148,7 @@ export function visual(v: Visual) {
 }
 
 export function vehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: number } {
-  const tk = tkVehicle(kind, w) ?? nyVehicle(kind, w); if (tk) return tk;
+  const tk = tkVehicle(kind, w) ?? nyVehicle(kind, w) ?? ldVehicle(kind, w) ?? bjVehicle(kind, w); if (tk) return tk;
   if (kind === 'tram') return { oy: 0, c: canvas(w, 60, r => {
     r(0, 0, w, 3, '#eef5e6'); r(2, 3, w - 4, 51, '#1c8a5c'); r(2, 3, w - 4, 3, '#126844'); r(2, 27, w - 4, 5, '#f4ead0'); zh(r, '電車', w / 2 - 12, 37, '#f4ead0');
     for (let x = 5; x < w - 10; x += 12) { r(x, 9, 9, 13, '#ffe9a6'); r(x, 9, 9, 3, '#fff8dc'); r(x, 16, 9, 1, '#126844'); } r(5, 36, 9, 18, '#cfeee8'); r(w - 14, 36, 9, 18, '#cfeee8');
@@ -166,7 +174,7 @@ export function vehicle(kind: string, w: number): { c: HTMLCanvasElement; oy: nu
 
 /** Scenery anchored by its bottom-left corner. */
 export function decor(key: string, city = ''): HTMLCanvasElement {
-  const own = city === 'tokyo' ? tkDecor(key) : city === 'new-york' ? nyDecor(key) : undefined; if (own) return own;
+  const own = city === 'tokyo' ? tkDecor(key) : city === 'new-york' ? nyDecor(key) : city === 'london' ? ldDecor(key) : city === 'beijing' ? bjDecor(key) : undefined; if (own) return own;
   if (key.startsWith('shop')) {
     const k = +key[4], names = ['茶餐廳', '藥房', '金行', '燒味'], cs = ['#2f8f7a', '#d9574a', '#c23a46', '#d58a2e'], sg = ['#f7f1dc', '#1f7a4c', '#ffd45a', '#c3392f'], tx = ['#c3392f', '#ffffff', '#a01c28', '#ffe9a6'];
     return canvas(100, 62, (r, g) => {

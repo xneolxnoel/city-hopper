@@ -42,6 +42,9 @@ export class Sound {
       // A little local percussion: temple block and gong, taiko and clappers, finger snaps
       if (s.place === 'hk') { if (i === 3 || i === 6 || i === 10) this.note(920, t, 0.06, 'sine', 0.09, m, 700); if (at % (s.bar * 8) === 0) { this.hiss(t, 0.8, 0.06, 6000, m); this.note(392, t, 0.9, 'triangle', 0.09, m, 330); } }
       else if (s.place === 'jp') { if (at % (s.bar * 2) === s.bar * 2 - 4 || at % (s.bar * 2) === s.bar * 2 - 2 || at % (s.bar * 4) === 0) this.note(105, t, 0.34, 'sine', 0.5, m, 52); if (i === 6 || i === 14) this.note(1900, t, 0.04, 'triangle', 0.07, m, 1500); }
+      else if (s.place === 'uk') { if (i % (s.bar === 12 ? 6 : 8) === 4) this.hiss(t, 0.04, 0.06, 5200, m), this.hiss(t + 0.012, 0.05, 0.05, 4200, m); if (at % (s.bar * 8) === 0) this.note(330, t, 1.6, 'sine', 0.08, m); }
+      // Peking opera woodblock, small gong with a rising pitch, and cymbals
+      else if (s.place === 'bj') { if (i === 0 || i === 6 || i === 10 || i === 12) this.note(1250, t, 0.05, 'triangle', 0.09, m, 1000); if (at % (s.bar * 4) === s.bar * 4 - 4) this.note(620, t, 0.4, 'triangle', 0.08, m, 760); if (at % (s.bar * 8) === 0) this.hiss(t, 0.6, 0.06, 6500, m); }
       else if (i % 8 === 4) this.hiss(t, 0.05, 0.1, 3600, m);
       // Bass, chords and arpeggio follow the chord
       const bs = pat(s.bass); if (bs !== '-' && (!rest || build)) { let r = ch.root - 24 + (bs === '8' ? 12 : bs === '5' ? 7 : 0); while (r < 31) r += 12; while (r > 54) r -= 12; const d = dt * (s.bassTone === 'sub' ? 3 : 1.7); if (s.bassTone === 'saw') this.synth('sawtooth', N(r), t, d, 0.2, 620, m, 6); else { this.note(N(r), t, d, 'triangle', 0.36, m); if (s.bassTone === 'round') this.synth('square', N(r), t, d, 0.05, 900, m); } }
@@ -73,6 +76,13 @@ export class Sound {
       case 'chip': this.synth('square', f, t, d * 0.85, 0.16 * k, 5200, out); break;
       case 'sax': this.sing('sawtooth', f, t, d, 0.16 * k, 1500, 2.5, 0.955, 0.009, 0.05, 0.012 * k, out); this.sing('square', f, t, d, 0.035 * k, 1300, 1, 0.955, 0.009, 0.05, 0, out); break;
       case 'brass': this.synth('sawtooth', f * 1.003, t, d * 0.9, 0.17 * k, 2100, out, 3, 0.02, true); this.synth('sawtooth', f * 0.997, t, d * 0.9, 0.17 * k, 2100, out, 3, 0.02, true); break;
+      case 'harpsichord': for (const [h, v] of [[1, 0.2], [2, 0.08]]) this.synth('sawtooth', f * h, t, Math.min(0.7, Math.max(0.3, d)), v * k, 5200, out, 5); this.note(f, t, 0.5, 'triangle', 0.16 * k, out); break;
+      // Bells ring on past the note, with the slightly off overtones that make them sound cast
+      case 'bells': for (const [h, v, l] of [[0.5, 0.11, 1.9], [1, 0.28, 1.5], [1.2, 0.045, 0.9], [2, 0.09, 0.8], [2.76, 0.05, 0.4]]) this.note(f * h, t, Math.max(l, d * 1.1), 'sine', v * k, out); break;
+      case 'fiddle': this.sing('sawtooth', f, t, d, 0.26 * k, 3400, 2, 0.98, 0.009, 0.03, 0, out); break;
+      case 'banhu': this.sing('sawtooth', f, t, d, 0.26 * k, 2900, 3.5, 0.95, 0.013, 0.045, 0, out); break;
+      case 'jinghu': this.sing('sawtooth', f, t, d, 0.26 * k, 4600, 4, 0.955, 0.016, 0.025, 0, out); break;
+      case 'pipa': this.string(f, t, Math.max(0.35, d), 0.28 * k, out); if (d > 0.4) for (let q = 1; q * 0.085 < d * 0.8; q++) this.string(f, t + q * 0.085, 0.14, 0.09 * k, out); break;
       case 'organ': for (const [h, v] of [[0.5, 0.05], [1, 0.12], [1.5, 0.03], [2, 0.07], [3, 0.03], [4, 0.03]]) this.synth('sine', f * h, t, d * 0.95, v * k, 8000, out, 0, 0.01, true); break;
     }
   }
@@ -109,6 +119,8 @@ export class Sound {
       case 'life': arp([72, 76, 79, 84, 88], 0.08, 0.2); break;
       case 'hurt': arp([64, 60, 55], 0.07, 0.12); break;
       case 'throw': n(700, 0, 0.09, 'square', 0.12, 260); break;
+      case 'crack': this.hiss(t, 0.09, 0.18, 1400, m); break;
+      case 'crumble': this.hiss(t, 0.26, 0.24, 900, m); n(110, 0, 0.16, 'triangle', 0.2, 50); break;
       case 'splash': this.hiss(t, 0.4, 0.4, 1200, m); break;
       case 'bell': n(1320, 0, 0.5, 'sine', 0.25); n(1320, 0.22, 0.6, 'sine', 0.25); break;
       case 'checkpoint': arp([74, 79, 83], 0.09, 0.22); break;

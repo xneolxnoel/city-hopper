@@ -5,21 +5,21 @@ export const G = 24;
 export const VIEW_W = 400;
 export const VIEW_H = 224;
 
-export const T = { EMPTY: 0, GROUND: 1, BRICK: 2, PACKET: 3, USED: 4, CRATE: 5, ONEWAY: 6, BOUNCE: 7, WATER: 8, ROAD: 9, COIN: 10, BELT_R: 11, BELT_L: 12 } as const;
+export const T = { EMPTY: 0, GROUND: 1, BRICK: 2, PACKET: 3, USED: 4, CRATE: 5, ONEWAY: 6, BOUNCE: 7, WATER: 8, ROAD: 9, COIN: 10, BELT_R: 11, BELT_L: 12, CRUMBLE: 13 } as const;
 
 export type ItemKind = 'tart' | 'tea' | 'fishball' | 'postcard';
 export type BlockContent = 'coin' | 'tart' | 'tea' | 'fishball';
 export type EnemyKind = 'pigeon' | 'kite' | 'basket' | 'trolley';
-export type VehicleKind = 'tram' | 'minibus' | 'ferry' | 'junk' | 'sampan' | 'peaktram' | 'yakata' | 'bus' | 'taxi' | 'train' | 'metro' | 'gondola' | 'nyferry' | 'cab' | 'citybus' | 'tourbus' | 'nytrain';
-export type ZoneTheme = 'street' | 'harbour' | 'peak' | 'metro' | 'asakusa' | 'shibuya' | 'tower' | 'subway' | 'brooklyn' | 'times' | 'empire' | 'clark';
+export type VehicleKind = 'tram' | 'minibus' | 'ferry' | 'junk' | 'sampan' | 'peaktram' | 'yakata' | 'bus' | 'taxi' | 'train' | 'metro' | 'gondola' | 'nyferry' | 'cab' | 'citybus' | 'tourbus' | 'nytrain' | 'ddbus' | 'blackcab' | 'riverboat' | 'horse' | 'capsule' | 'lift' | 'bascule' | 'tubetrain' | 'dragonhead' | 'dragon' | 'dragontail' | 'lotus' | 'lakeboat' | 'cablecar' | 'bjtrain';
+export type ZoneTheme = 'street' | 'harbour' | 'peak' | 'metro' | 'asakusa' | 'shibuya' | 'tower' | 'subway' | 'brooklyn' | 'times' | 'empire' | 'clark' | 'notting' | 'westminster' | 'thames' | 'tube' | 'hutong' | 'palace' | 'greatwall' | 'bjsubway';
 
 export interface PlatformDef {
   kind: VehicleKind; x: number; y: number; w: number;
-  /** 'loop' eases between (x,y) and (x+dx,y+dy); 'sink' drops under weight; 'ride' departs once boarded. */
-  mode: 'loop' | 'sink' | 'ride';
+  /** 'loop' eases between (x,y) and (x+dx,y+dy); 'sink' drops under weight; 'ride' departs once boarded; 'wheel' circles clockwise around (x,y) at radius dx. */
+  mode: 'loop' | 'sink' | 'ride' | 'wheel';
   dx: number; dy: number; period: number; phase: number;
 }
-export interface Visual { kind: 'sign' | 'bamboo' | 'torii' | 'shed' | 'buoy'; col: number; row: number; w: number; text?: string; color?: string; }
+export interface Visual { kind: 'sign' | 'bamboo' | 'torii' | 'shed' | 'buoy' | 'awning' | 'walkway' | 'eave' | 'goldeave'; col: number; row: number; w: number; text?: string; color?: string; }
 export interface Decor { key: string; x: number; y: number; }
 export interface Zone { theme: ZoneTheme; x0: number; x1: number; name: string; zh: string; }
 /** Street steam that lifts you to `top`; it never stops. */

@@ -42,6 +42,8 @@ dl{display:grid;grid-template-columns:auto auto;gap:0 var(--s4);font-size:clamp(
 /* Upright phones: the game picture is short, so panels lay out sideways */
 @media(max-width:600px) and (orientation:portrait){#title .plate{display:flex;align-items:center;gap:10px;font-size:22px;padding:5px 14px}#title .plate canvas{height:22px}#title .btn{padding:4px 28px}
 .card>div:last-child{display:contents}.card{gap:4px 14px;padding:8px 12px;justify-content:center}.card .stamp{grid-row:1/3;width:88px}.card h2{font-size:20px;align-self:end}.card dl{grid-template-columns:repeat(2,auto auto);gap:0 8px;font-size:12px}.card .row{grid-column:1/-1;justify-content:center;flex-wrap:nowrap;margin-top:4px}.card .btn{padding:4px 10px;font-size:14px}}
+#cities span{min-width:clamp(80px,13cqw,160px)}
+@media(max-width:600px) and (orientation:portrait){#cities{gap:4px;width:100%;justify-content:center}#cities label{flex:1 1 0;max-width:110px}#cities span{min-width:0;padding:2px;font-size:clamp(11.5px,3.3vw,15px);white-space:nowrap}}
 @media(max-width:420px) and (orientation:portrait){.card dl{grid-template-columns:auto auto;line-height:1.25}}
 .keys span{white-space:nowrap;margin:0 6px}.keys.desk{line-height:1.7}
 @media not all and (orientation:portrait){#stage:has(#title:not([hidden]))~#tools{bottom:auto;top:clamp(6px,1.4cqw,16px)}}

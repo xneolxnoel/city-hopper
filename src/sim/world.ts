@@ -20,7 +20,7 @@ export type Mode = 'play' | 'dying' | 'warp' | 'flag' | 'walkoff' | 'dead' | 'cl
 
 export interface WorldState {
   mode: Mode; modeT: number; tick: number; time: number; score: number; coins: number; hearts: number; postcards: number[]; extraLives: number;
-  grid: Uint8Array; hits: Record<string, number>; p: Player;
+  grid: Uint8Array; hits: Record<string, number>; /** Cracked stones, in steps since first stood on. */ crumbs: Record<string, number>; p: Player;
   enemies: Enemy[]; items: Item[]; balls: Ball[]; platforms: Platform[];
   checkpoint: number; warp: number; nextId: number; prevJump: boolean; prevRun: boolean; flagBonus: number;
 }
@@ -28,7 +28,9 @@ export interface WorldState {
 const overlap = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
   a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const solid = (t: number) => t === T.GROUND || t === T.BRICK || t === T.PACKET || t === T.USED || t === T.CRATE || t === T.BELT_R || t === T.BELT_L;
-const oneway = (t: number) => t === T.ONEWAY || t === T.BOUNCE;
+const oneway = (t: number) => t === T.ONEWAY || t === T.BOUNCE || t === T.CRUMBLE;
+/** Steps a cracked stone holds once stood on, and when it is back. */
+const CRACK = 36, REGROW = 200;
 
 /** Spends one heart; false when that was the last. */
 const spendHeart = (s: WorldState) => --s.hearts > 0;
@@ -46,7 +48,7 @@ export class World {
     const sizes: Record<EnemyKind, [number, number]> = { pigeon: [13, 13], kite: [16, 9], basket: [15, 14], trolley: [18, 15] };
     this.s = {
       mode: 'play', modeT: 0, tick: 0, time: diff.time, score: carry?.score ?? 0, coins: carry?.coins ?? 0, hearts: diff.hearts,
-      postcards: [...(carry?.postcards ?? [])], extraLives: 0, grid: city.grid.slice(), hits: {},
+      postcards: [...(carry?.postcards ?? [])], extraLives: 0, grid: city.grid.slice(), hits: {}, crumbs: {},
       p: { ...body(at.x, at.y - 14, 10, 14), big: false, balls: false, tea: 0, inv: 0, face: 1, coyote: 0, buffer: 0, jumpHeld: false, fast: false, boost: false, ride: 0, anim: 0, combo: 0, throwT: 0, skid: false },
       enemies: city.enemies.map(e => {
         const [w, h] = sizes[e.kind];
@@ -181,10 +183,19 @@ export class World {
     s.time -= DT;
     if (s.time <= 0) { s.time = 0; this.die(); return; }
 
-    this.stepPlatforms();
+    this.stepPlatforms(); this.stepStones();
     this.stepPlayer(inp, jumpEdge, runEdge);
     if ((s.mode as Mode) !== 'play') return;
     this.stepEnemies(); this.stepBalls(); this.stepItems();
+  }
+
+  private stepStones() {
+    const s = this.s, p = s.p;
+    for (const k of Object.keys(s.crumbs)) {
+      const [cx, cy] = k.split(',').map(Number), n = ++s.crumbs[k];
+      if (n === CRACK) { this.setTile(cx, cy, T.EMPTY); this.emit('crumble', cx * TS + 8, cy * TS + 6); }
+      if (n >= REGROW && !overlap(p, { x: cx * TS, y: cy * TS, w: TS, h: TS })) { this.setTile(cx, cy, T.CRUMBLE); delete s.crumbs[k]; }
+    }
   }
 
   private stepPlatforms() {
@@ -196,6 +207,8 @@ export class World {
       if (d.mode === 'loop') {
         f.t += DT; const k = (1 - Math.cos((f.t / d.period) * Math.PI * 2)) / 2;
         f.x = d.x + d.dx * k; f.y = d.y + d.dy * k;
+      } else if (d.mode === 'wheel') {
+        f.t += DT; const a = (f.t / d.period) * Math.PI * 2; f.x = d.x + d.dx * Math.sin(a); f.y = d.y - d.dx * Math.cos(a);
       } else if (d.mode === 'sink') {
         f.t += DT; f.sink = Math.max(0, Math.min(40, f.sink + (on ? 22 : -26) * DT)); f.y = d.y + f.sink;
       } else {
@@ -246,6 +259,7 @@ export class World {
     }
     if (p.grounded && !p.ride) {
       const cy = Math.floor((p.y + p.h) / TS), under = [p.x, p.x + p.w - 0.001].map(x => this.tile(Math.floor(x / TS), cy)), t = this.tile(Math.floor((p.x + p.w / 2) / TS), cy);
+      for (const x of [p.x, p.x + p.w - 0.001]) { const cx = Math.floor(x / TS), k = `${cx},${cy}`; if (this.tile(cx, cy) === T.CRUMBLE && s.crumbs[k] === undefined) { s.crumbs[k] = 0; this.emit('crack', x, p.y + p.h); } }
       if (under.includes(T.BOUNCE)) { p.vy = -370; p.boost = true; p.grounded = false; p.coyote = 0; this.emit('spring', p.x + 5, p.y + p.h); }
       else if (t === T.BELT_R || t === T.BELT_L) this.moveX(p, (t === T.BELT_R ? 52 : -52) * DT);
     }
